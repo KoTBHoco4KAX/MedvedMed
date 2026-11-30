@@ -18,8 +18,8 @@
 │       ├── clarification.go    # AI-уточняющий вопрос
 │       ├── core_client.go      # клиент MAX Core
 │       ├── http_handlers.go    # HTTP API
-│       ├── chat_handlers.go    # чат-эндпоинты
-│       └── *_test.go
+│       └── chat_handlers.go    # чат-эндпоинты
+├── tests/medved/               # тесты отдельно от production-кода
 ├── frontend/src/
 │   ├── components/
 │   │   ├── chat/               # Composer, MessageBubble

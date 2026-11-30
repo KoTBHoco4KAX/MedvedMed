@@ -30,6 +30,16 @@ frontend/src/components/result/    ResultCard, HistoryPanel, EmergencyCard
 frontend/                     мобильный UI: Vite + React + TS + Tailwind
 ```
 
+## Тесты
+
+Тесты вынесены отдельно в `tests/medved`, чтобы не смешивать их с production-кодом.
+
+Из-за доступа к неэкспортированным функциям Go требует, чтобы unit-тесты находились в том же пакете. Поэтому запуск идёт через скрипт, который временно копирует тесты в `internal/medved`, запускает `go test` и удаляет копии:
+
+```powershell
+.\scripts\test.ps1
+```
+
 ## Интерфейс
 
 Мобильный экран под iframe MAX (`max-w-md mx-auto`, `h-[100dvh]`): белая шапка с названием,
