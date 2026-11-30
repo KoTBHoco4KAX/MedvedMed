@@ -22,6 +22,9 @@ secrets/
 frontend/node_modules
 frontend/dist
 
+# Временные копии тестов для scripts/test.ps1
+internal/medved/*_test.go
+
 # Локальные бинарники
 server
 server.exe
