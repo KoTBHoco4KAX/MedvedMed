@@ -17,20 +17,20 @@ internal/handler/             HTTP-маршруты и контракт Backend
 internal/web/                 статика и HTTP-логирование
 internal/app/app.go           composition root: БД, сервер, graceful shutdown
 internal/app/configCompat.go  алиас конфигурации и совместимость пакета
-internal/app/authHandler.go   /api/auth
-internal/app/meHandler.go     /api/me
-internal/app/healthHandler.go /api/health
+internal/app/authService.go   авторизация и создание сессии
+internal/app/meService.go     профиль текущего пользователя
 internal/app/coreClient.go    Core API: токен MAX -> пользователь
 internal/app/store.go         SQLite (modernc.org/sqlite, WAL)
 internal/app/session.go       модель сессии и ленты сообщений
+internal/app/sessionService.go загрузка/проверка сессии
 internal/app/emergency.go     детектор критических симптомов
 internal/app/fsm.go           шаги опроса, прогресс, ответ/возврат/сброс
 internal/app/llm.go           DeepSeek + локальный фоллбэк карточки
-internal/app/chatStateHandler.go  /api/chat/state
-internal/app/chatAnswerHandler.go /api/chat/answer
-internal/app/chatBackHandler.go   /api/chat/back
-internal/app/chatResetHandler.go  /api/chat/reset
-internal/app/historyHandler.go    /api/history
+internal/app/chatStateService.go  состояние опроса
+internal/app/chatAnswerService.go ответ пользователя
+internal/app/chatBackService.go   возврат назад
+internal/app/chatResetService.go  сброс опроса
+internal/app/historyService.go    история консультаций
 frontend/src/components/chat/     Composer, MessageBubble
 frontend/src/components/layout/   Header, прогресс
 frontend/src/components/modals/   карта тела, экстренная памятка

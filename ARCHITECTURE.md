@@ -19,14 +19,14 @@
 │       ├── llm.go              # DeepSeek/локальная карточка
 │       ├── clarification.go    # AI-уточняющий вопрос
 │       ├── coreClient.go       # клиент MAX Core
-│       ├── authHandler.go      # /api/auth
-│       ├── meHandler.go        # /api/me
-│       ├── healthHandler.go    # /api/health
-│       ├── chatStateHandler.go # /api/chat/state
-│       ├── chatAnswerHandler.go# /api/chat/answer
-│       ├── chatBackHandler.go  # /api/chat/back
-│       ├── chatResetHandler.go # /api/chat/reset
-│       └── historyHandler.go   # /api/history
+│       ├── authService.go      # авторизация
+│       ├── meService.go        # профиль пользователя
+│       ├── sessionService.go   # загрузка сессии
+│       ├── chatStateService.go # состояние опроса
+│       ├── chatAnswerService.go# ответ пользователя
+│       ├── chatBackService.go  # возврат назад
+│       ├── chatResetService.go # сброс
+│       └── historyService.go   # история
 ├── tests/app/                  # тесты приложения отдельно от production-кода
 ├── tests/config/               # тесты конфигурации отдельно от production-кода
 ├── frontend/src/

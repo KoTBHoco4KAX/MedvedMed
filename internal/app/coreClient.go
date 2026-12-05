@@ -20,6 +20,9 @@ type apiError struct {
 
 func (e *apiError) Error() string { return e.Message }
 
+// HTTPStatus позволяет transport-слою не знать о конкретном типе ошибки.
+func (e *apiError) HTTPStatus() int { return e.Status }
+
 func newAPIError(status int, message string) *apiError {
 	return &apiError{Status: status, Message: message}
 }

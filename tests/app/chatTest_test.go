@@ -29,9 +29,7 @@ func TestChatStateResetsLegacyStep(t *testing.T) {
 	a := &app{store: st}
 	request := httptest.NewRequest(http.MethodGet, "/api/chat/state", nil)
 	request.Header.Set("X-Session-Token", sess.ID)
-	recorder := httptest.NewRecorder()
-
-	a.handleChatState(recorder, request)
+	recorder := serveHTTP(a, request)
 
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("статус %d, ожидался 200: %s", recorder.Code, recorder.Body.String())
@@ -81,9 +79,7 @@ func TestHistoryReturnsAnswers(t *testing.T) {
 	a := &app{store: st}
 	request := httptest.NewRequest(http.MethodGet, "/api/history", nil)
 	request.Header.Set("X-Session-Token", sess.ID)
-	recorder := httptest.NewRecorder()
-
-	a.handleHistory(recorder, request)
+	recorder := serveHTTP(a, request)
 
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("статус %d, ожидался 200: %s", recorder.Code, recorder.Body.String())
@@ -158,8 +154,7 @@ func getChatStateHTTP(t *testing.T, a *app, token string) chatState {
 
 	request := httptest.NewRequest(http.MethodGet, "/api/chat/state", nil)
 	request.Header.Set("X-Session-Token", token)
-	recorder := httptest.NewRecorder()
-	a.handleChatState(recorder, request)
+	recorder := serveHTTP(a, request)
 
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("статус %d, ожидался 200: %s", recorder.Code, recorder.Body.String())
@@ -182,8 +177,7 @@ func postChatAnswerHTTP(t *testing.T, a *app, token, answer string) chatState {
 	request := httptest.NewRequest(http.MethodPost, "/api/chat/answer", bytes.NewReader(payload))
 	request.Header.Set("X-Session-Token", token)
 	request.Header.Set("Content-Type", "application/json")
-	recorder := httptest.NewRecorder()
-	a.handleChatAnswer(recorder, request)
+	recorder := serveHTTP(a, request)
 
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("статус %d, ожидался 200: %s", recorder.Code, recorder.Body.String())
@@ -204,8 +198,7 @@ func TestChatStateRequiresToken(t *testing.T) {
 	defer st.close()
 
 	a := &app{store: st}
-	recorder := httptest.NewRecorder()
-	a.handleChatState(recorder, httptest.NewRequest(http.MethodGet, "/api/chat/state", nil))
+	recorder := serveHTTP(a, httptest.NewRequest(http.MethodGet, "/api/chat/state", nil))
 
 	if recorder.Code != http.StatusUnauthorized {
 		t.Fatalf("статус %d, ожидался 401", recorder.Code)

@@ -1,14 +1,18 @@
 package handler
 
-import "net/http"
+import (
+	"context"
+
+	"medved-triage/internal/model"
+)
 
 // Backend — контракт HTTP-слоя с приложением.
 type Backend interface {
-	Auth(http.ResponseWriter, *http.Request)
-	Me(http.ResponseWriter, *http.Request)
-	ChatState(http.ResponseWriter, *http.Request)
-	ChatAnswer(http.ResponseWriter, *http.Request)
-	ChatBack(http.ResponseWriter, *http.Request)
-	ChatReset(http.ResponseWriter, *http.Request)
-	History(http.ResponseWriter, *http.Request)
+	Authenticate(ctx context.Context, token string) (model.AuthResponse, error)
+	CurrentUser(token string) (model.MeResponse, error)
+	ChatState(token string) (model.ChatState, error)
+	ChatAnswer(ctx context.Context, token, answer string) (model.ChatState, error)
+	ChatBack(token string) (model.ChatState, error)
+	ChatReset(token string) (model.ChatState, error)
+	History(token string) ([]model.ConsultationRecord, error)
 }

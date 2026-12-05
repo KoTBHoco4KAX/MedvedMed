@@ -12,8 +12,7 @@ import (
 func TestHealthEndpoint(t *testing.T) {
 	a := &app{}
 	req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
-	rec := httptest.NewRecorder()
-	a.handleHealth(rec, req)
+	rec := serveHTTP(a, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("health status = %d, body = %s", rec.Code, rec.Body.String())
 	}
@@ -32,8 +31,7 @@ func TestDevModeUsesMockWomanEvenWithRealToken(t *testing.T) {
 	a := &app{store: st, cfg: config{DevMode: true}}
 	req := httptest.NewRequest(http.MethodPost, "/api/auth", strings.NewReader(`{"token":"real-max-token"}`))
 	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	a.handleAuth(rec, req)
+	rec := serveHTTP(a, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("auth status = %d, body = %s", rec.Code, rec.Body.String())
 	}
