@@ -74,6 +74,22 @@ type AnswerRequest struct {
 	Answer string `json:"answer"`
 }
 
+// Session — состояние авторизации и опроса одного пользователя.
+type Session struct {
+	ID              string
+	CoreUserID      string
+	FirstName       string
+	Age             int
+	Sex             int
+	CurrentStep     string
+	History         []string
+	Answers         map[string]string
+	Messages        []ChatMessage
+	IsEmergency     bool
+	EmergencyReason string
+	UpdatedAt       time.Time
+}
+
 type QAPair struct {
 	Question string `json:"question"`
 	Answer   string `json:"answer"`

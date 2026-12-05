@@ -3,25 +3,12 @@ package app
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"time"
+
+	"medved-triage/internal/model"
 )
 
-// chatSession — состояние авторизации и опроса одного пользователя.
-// В БД лежат только core_user_id, firstName (для UI), возраст, пол и ответы опроса.
-type chatSession struct {
-	ID              string
-	CoreUserID      string
-	FirstName       string
-	Age             int
-	Sex             int
-	CurrentStep     string
-	History         []string
-	Answers         map[string]string
-	Messages        []chatMessage
-	IsEmergency     bool
-	EmergencyReason string
-	UpdatedAt       time.Time
-}
+// chatSession — именованный тип поверх model.Session: методы FSM остаются здесь.
+type chatSession model.Session
 
 // lastCard возвращает последнюю сгенерированную карточку (шаг result).
 func (s *chatSession) lastCard() *finalCard {

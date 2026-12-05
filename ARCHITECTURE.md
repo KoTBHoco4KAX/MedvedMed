@@ -21,7 +21,8 @@
 │       ├── core_client.go      # клиент MAX Core
 │       ├── http_handlers.go    # HTTP API
 │       └── chat_handlers.go    # чат-эндпоинты
-├── tests/app/                  # тесты отдельно от production-кода
+├── tests/app/                  # тесты приложения отдельно от production-кода
+├── tests/config/               # тесты конфигурации отдельно от production-кода
 ├── frontend/src/
 │   ├── components/
 │   │   ├── chat/               # Composer, MessageBubble
@@ -40,7 +41,7 @@
 
 - **SRP.** Конфигурация, HTTP-адаптеры, хранение, FSM, LLM и red flags разнесены по отдельным файлам/пакетам; компоненты интерфейса сгруппированы по роли.
 - **OCP.** Новые red flags добавляются в реестр правил и `optionRedFlags`, новые шаги — в `stepsFor`/`stepSpec`, а не в обработчики HTTP.
-- **DIP.** `Run()` — composition root; HTTP-слой зависит от `app`, а `app` получает конкретные адаптеры (store, Core, LLM) в одном месте. `internal/web` зависит только от `net/http`.
+- **DIP.** `Run()` — composition root; `internal/handler` зависит только от интерфейса `Backend`, а `app` реализует его. `internal/web` зависит только от `net/http`.
 - **ISP.** `internal/web` предоставляет только нужные адаптеры (`SPAHandler`, `LogRequests`), не весь HTTP-слой.
 - **Модульный монолит.** FSM, red flags и карточка пока живут в одном пакете `internal/app`: у них общая транзакционная модель сессии и активные циклические зависимости. Следующий безопасный шаг — выделить `domain`-типы и затем `store`, `emergency`, `llm` в отдельные пакеты.
 

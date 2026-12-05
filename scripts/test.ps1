@@ -4,19 +4,25 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $root 'tests/app'
-$target = Join-Path $root 'internal/app'
+$groups = @(
+    @{ Source = (Join-Path $root 'tests/app'); Target = (Join-Path $root 'internal/app') },
+    @{ Source = (Join-Path $root 'tests/config'); Target = (Join-Path $root 'internal/config') }
+)
 $copied = @()
 
-if (-not (Test-Path -LiteralPath $source)) {
-    throw "Не найдена папка тестов: $source"
+foreach ($group in $groups) {
+    if (-not (Test-Path -LiteralPath $group.Source)) {
+        throw "Не найдена папка тестов: $($group.Source)"
+    }
 }
 
 try {
-    Get-ChildItem -LiteralPath $source -Filter '*_test.go' -File | ForEach-Object {
-        $destination = Join-Path $target $_.Name
-        Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
-        $copied += $destination
+    foreach ($group in $groups) {
+        Get-ChildItem -LiteralPath $group.Source -Filter '*_test.go' -File | ForEach-Object {
+            $destination = Join-Path $group.Target $_.Name
+            Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
+            $copied += $destination
+        }
     }
 
     Push-Location $root

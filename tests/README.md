@@ -1,6 +1,6 @@
 # Тесты МедВеда
 
-Тесты лежат отдельно от production-кода в `tests/app`.
+Тесты лежат отдельно от production-кода в `tests/app` и `tests/config`.
 
 ## Почему не просто `go test ./...`
 
@@ -16,6 +16,6 @@
 
 Скрипт:
 
-1. копирует `tests/app/*_test.go` в `internal/app`;
+1. копирует `tests/app/*_test.go` в `internal/app`, а `tests/config/*_test.go` в `internal/config`;
 2. запускает `go test -count=1 ./...`;
 3. удаляет временные копии даже при падении тестов.

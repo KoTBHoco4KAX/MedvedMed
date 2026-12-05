@@ -26,13 +26,13 @@ func New(backend Backend) *Handler {
 func (h *Handler) Mux(static http.Handler) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/health", h.health)
-	mux.HandleFunc("/api/auth", h.backend.Auth)
-	mux.HandleFunc("/api/me", h.backend.Me)
-	mux.HandleFunc("/api/chat/state", h.backend.ChatState)
-	mux.HandleFunc("/api/chat/answer", h.backend.ChatAnswer)
-	mux.HandleFunc("/api/chat/back", h.backend.ChatBack)
-	mux.HandleFunc("/api/chat/reset", h.backend.ChatReset)
-	mux.HandleFunc("/api/history", h.backend.History)
+	mux.HandleFunc("/api/auth", h.auth)
+	mux.HandleFunc("/api/me", h.me)
+	mux.HandleFunc("/api/chat/state", h.chatState)
+	mux.HandleFunc("/api/chat/answer", h.chatAnswer)
+	mux.HandleFunc("/api/chat/back", h.chatBack)
+	mux.HandleFunc("/api/chat/reset", h.chatReset)
+	mux.HandleFunc("/api/history", h.history)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
@@ -55,3 +55,10 @@ func (h *Handler) health(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte(`{"status":"ok"}`))
 }
+func (h *Handler) auth(w http.ResponseWriter, r *http.Request)       { h.backend.Auth(w, r) }
+func (h *Handler) me(w http.ResponseWriter, r *http.Request)         { h.backend.Me(w, r) }
+func (h *Handler) chatState(w http.ResponseWriter, r *http.Request)  { h.backend.ChatState(w, r) }
+func (h *Handler) chatAnswer(w http.ResponseWriter, r *http.Request) { h.backend.ChatAnswer(w, r) }
+func (h *Handler) chatBack(w http.ResponseWriter, r *http.Request)   { h.backend.ChatBack(w, r) }
+func (h *Handler) chatReset(w http.ResponseWriter, r *http.Request)  { h.backend.ChatReset(w, r) }
+func (h *Handler) history(w http.ResponseWriter, r *http.Request)    { h.backend.History(w, r) }
