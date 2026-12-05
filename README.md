@@ -10,31 +10,31 @@ SQLite-история консультаций. Фронтенд — Vite + Reac
 ## Структура
 
 ```text
-main.go                       тонкая точка входа (go run .)
+cmd/medved/main.go            тонкая точка входа (go run ./cmd/medved)
 internal/config/              .env, PUBLIC_URL, TUNA_DOMAIN
 internal/web/                 статика и HTTP-логирование
-internal/medved/app.go        composition root: БД, сервер, graceful shutdown
-internal/medved/config_compat.go  алиас конфигурации и совместимость пакета
-internal/medved/http_handlers.go  /api/auth, /api/me, /api/health
-internal/medved/core_client.go    Core API: токен MAX -> пользователь
-internal/medved/store.go          SQLite (modernc.org/sqlite, WAL)
-internal/medved/session.go        модель сессии и ленты сообщений
-internal/medved/emergency.go      детектор критических симптомов
-internal/medved/fsm.go            шаги опроса, прогресс, ответ/возврат/сброс
-internal/medved/llm.go            DeepSeek + локальный фоллбэк карточки
-internal/medved/chat_handlers.go  чат-эндпоинты и история
+internal/app/app.go           composition root: БД, сервер, graceful shutdown
+internal/app/config_compat.go алиас конфигурации и совместимость пакета
+internal/app/http_handlers.go /api/auth, /api/me, /api/health
+internal/app/core_client.go   Core API: токен MAX -> пользователь
+internal/app/store.go         SQLite (modernc.org/sqlite, WAL)
+internal/app/session.go       модель сессии и ленты сообщений
+internal/app/emergency.go     детектор критических симптомов
+internal/app/fsm.go           шаги опроса, прогресс, ответ/возврат/сброс
+internal/app/llm.go           DeepSeek + локальный фоллбэк карточки
+internal/app/chat_handlers.go чат-эндпоинты и история
 frontend/src/components/chat/     Composer, MessageBubble
 frontend/src/components/layout/   Header, прогресс
-frontend/src/components/modals/    карта тела, экстренная памятка
-frontend/src/components/result/    ResultCard, HistoryPanel, EmergencyCard
+frontend/src/components/modals/   карта тела, экстренная памятка
+frontend/src/components/result/   ResultCard, HistoryPanel, EmergencyCard
 frontend/                     мобильный UI: Vite + React + TS + Tailwind
 ```
 
 ## Тесты
 
-Тесты вынесены отдельно в `tests/medved`, чтобы не смешивать их с production-кодом.
+Тесты вынесены отдельно в `tests/app`, чтобы не смешивать их с production-кодом.
 
-Из-за доступа к неэкспортированным функциям Go требует, чтобы unit-тесты находились в том же пакете. Поэтому запуск идёт через скрипт, который временно копирует тесты в `internal/medved`, запускает `go test` и удаляет копии:
+Из-за доступа к неэкспортированным функциям Go требует, чтобы unit-тесты находились в том же пакете. Поэтому запуск идёт через скрипт, который временно копирует тесты в `internal/app`, запускает `go test` и удаляет копии:
 
 ```powershell
 .\scripts\test.ps1
@@ -84,7 +84,7 @@ pnpm build
 cd ..
 
 # 2. Запустить сервер (читает .env, создаёт SQLite-базу)
-go run .
+go run ./cmd/medved
 ```
 
 Откройте http://127.0.0.1:8080 — в dev-режиме фронт сразу авторизуется как моковый пользователь.
@@ -97,7 +97,7 @@ go run .
 Разово, не меняя `.env`:
 
 ```powershell
-$env:DEV_MODE='true'; go run .
+$env:DEV_MODE='true'; go run ./cmd/medved
 ```
 
 ### Фронтенд в режиме разработки

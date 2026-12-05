@@ -1,4 +1,4 @@
-package medved
+package app
 
 import (
 	"crypto/rand"

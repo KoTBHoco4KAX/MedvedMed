@@ -4,8 +4,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $root 'tests/medved'
-$target = Join-Path $root 'internal/medved'
+$source = Join-Path $root 'tests/app'
+$target = Join-Path $root 'internal/app'
 $copied = @()
 
 if (-not (Test-Path -LiteralPath $source)) {

@@ -23,7 +23,7 @@ frontend/node_modules
 frontend/dist
 
 # Временные копии тестов для scripts/test.ps1
-internal/medved/*_test.go
+internal/app/*_test.go
 
 # Локальные бинарники
 server

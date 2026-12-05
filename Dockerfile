@@ -24,10 +24,10 @@ ARG TARGETARCH=amd64
 COPY go.mod go.sum ./
 RUN go mod download
 
-COPY main.go ./
+COPY cmd ./cmd
 COPY internal ./internal
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o /app/medbot .
+    go build -trimpath -ldflags="-s -w" -o /app/medbot ./cmd/medved
 
 # 3. Минимальный runtime-образ
 FROM alpine:3.21

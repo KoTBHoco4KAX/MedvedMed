@@ -1,4 +1,4 @@
-﻿package medved
+package app
 
 import configpkg "medved-triage/internal/config"
 

@@ -4,11 +4,11 @@
 
 ```text
 .
-├── main.go                     # тонкая точка входа: go run . / go build .
+├── cmd/medved/main.go          # тонкая точка входа: go run ./cmd/medved
 ├── internal/
 │   ├── config/                 # чтение .env, PUBLIC_URL, TUNA_DOMAIN
 │   ├── web/                    # HTTP-адаптеры: статика и логирование
-│   └── medved/
+│   └── app/
 │       ├── app.go              # composition root: БД, HTTP-сервер, запуск
 │       ├── session.go          # модель сессии и сообщений
 │       ├── store.go            # SQLite: сессии и консультации
@@ -19,7 +19,7 @@
 │       ├── core_client.go      # клиент MAX Core
 │       ├── http_handlers.go    # HTTP API
 │       └── chat_handlers.go    # чат-эндпоинты
-├── tests/medved/               # тесты отдельно от production-кода
+├── tests/app/                  # тесты отдельно от production-кода
 ├── frontend/src/
 │   ├── components/
 │   │   ├── chat/               # Composer, MessageBubble
@@ -40,12 +40,12 @@
 - **OCP.** Новые red flags добавляются в реестр правил и `optionRedFlags`, новые шаги — в `stepsFor`/`stepSpec`, а не в обработчики HTTP.
 - **DIP.** `Run()` — composition root; HTTP-слой зависит от `app`, а `app` получает конкретные адаптеры (store, Core, LLM) в одном месте. `internal/web` зависит только от `net/http`.
 - **ISP.** `internal/web` предоставляет только нужные адаптеры (`SPAHandler`, `LogRequests`), не весь HTTP-слой.
-- **Модульный монолит.** FSM, red flags и карточка пока живут в одном пакете `internal/medved`: у них общая транзакционная модель сессии и активные циклические зависимости. Следующий безопасный шаг — выделить `domain`-типы и затем `store`, `emergency`, `llm` в отдельные пакеты.
+- **Модульный монолит.** FSM, red flags и карточка пока живут в одном пакете `internal/app`: у них общая транзакционная модель сессии и активные циклические зависимости. Следующий безопасный шаг — выделить `domain`-типы и затем `store`, `emergency`, `llm` в отдельные пакеты.
 
 ## Запуск
 
 ```powershell
-go run .
+go run ./cmd/medved
 ```
 
 Точка входа осталась прежней; `Dockerfile` собирает корневой пакет и копирует `internal/`.
