@@ -23,15 +23,6 @@ type chatSession struct {
 	UpdatedAt       time.Time
 }
 
-// chatMessage — элемент ленты диалога. В messages_json попадает полностью.
-type chatMessage struct {
-	Role string     `json:"role"` // bot | user | emergency | card
-	Step string     `json:"step"`
-	Text string     `json:"text"`
-	At   time.Time  `json:"at"`
-	Card *finalCard `json:"card,omitempty"`
-}
-
 // lastCard возвращает последнюю сгенерированную карточку (шаг result).
 func (s *chatSession) lastCard() *finalCard {
 	for i := len(s.Messages) - 1; i >= 0; i-- {

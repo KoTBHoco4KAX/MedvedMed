@@ -21,16 +21,6 @@ const (
 	llmTimeout       = 20 * time.Second
 )
 
-// finalCard — итоговая карточка рекомендаций (структура из ТЗ).
-type finalCard struct {
-	Specialty       string `json:"specialty"`
-	Urgency         string `json:"urgency"`
-	Place           string `json:"place"`
-	Reasoning       string `json:"reasoning"`
-	PaymentNote     string `json:"paymentNote"`
-	PreparationTips string `json:"preparationTips"`
-}
-
 // Коды срочности: frontend показывает по ним бейдж и тревожный стиль.
 const (
 	urgencyEmergency = "emergency"

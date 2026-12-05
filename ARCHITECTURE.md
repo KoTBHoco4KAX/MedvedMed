@@ -7,6 +7,8 @@
 ├── cmd/medved/main.go          # тонкая точка входа: go run ./cmd/medved
 ├── internal/
 │   ├── config/                 # чтение .env, PUBLIC_URL, TUNA_DOMAIN
+│   ├── model/                  # доменные структуры и DTO API
+│   ├── handler/                # HTTP-маршруты и контракт Backend
 │   ├── web/                    # HTTP-адаптеры: статика и логирование
 │   └── app/
 │       ├── app.go              # composition root: БД, HTTP-сервер, запуск

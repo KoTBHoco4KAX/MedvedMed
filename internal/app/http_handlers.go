@@ -18,27 +18,6 @@ const (
 	devUserSex  = 2
 )
 
-type authRequest struct {
-	Token string `json:"token"`
-}
-
-type authResponse struct {
-	SessionToken string `json:"sessionToken"`
-	FirstName    string `json:"firstName"`
-	Age          int    `json:"age"`
-	Sex          int    `json:"sex"`
-	PublicURL    string `json:"publicUrl,omitempty"`
-}
-
-type meResponse struct {
-	UserID    string    `json:"_id"`
-	FirstName string    `json:"firstName"`
-	Age       int       `json:"age"`
-	Sex       int       `json:"sex"`
-	PublicURL string    `json:"publicUrl,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
-}
-
 // handleHealth используется Docker healthcheck: не требует авторизации.
 func (a *app) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {

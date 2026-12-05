@@ -69,7 +69,7 @@ func TestHistoryReturnsAnswers(t *testing.T) {
 		t.Fatalf("createSession: %v", err)
 	}
 	if _, err := st.insertConsultation(sess.CoreUserID, consultationSummary{
-		finalCard: finalCard{Specialty: "Врач-терапевт", Urgency: "Планово (в течение 3–5 дней)"},
+		FinalCard: finalCard{Specialty: "Врач-терапевт", Urgency: "Планово (в течение 3–5 дней)"},
 		Answers: []qaPair{
 			{Question: "Основная жалоба", Answer: "Боль"},
 			{Question: "Приём лекарств", Answer: medsNone},

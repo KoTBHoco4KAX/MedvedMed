@@ -195,27 +195,6 @@ func (s *store) createSession(coreUserID, firstName string, age, sex int) (*chat
 	return sess, nil
 }
 
-// qaPair — один вопрос и ответ пациента для истории обращений.
-type qaPair struct {
-	Question string `json:"question"`
-	Answer   string `json:"answer"`
-}
-
-// consultationSummary — то, что лежит в consultations.summary_json:
-// поля итоговой карточки плюс ответы пользователя из опроса.
-type consultationSummary struct {
-	finalCard
-	Answers []qaPair `json:"answers"`
-}
-
-// consultationRecord — одна прошлая консультация для GET /api/history.
-type consultationRecord struct {
-	ID        int64     `json:"id"`
-	CreatedAt time.Time `json:"createdAt"`
-	Card      finalCard `json:"card"`
-	Answers   []qaPair  `json:"answers"`
-}
-
 func (s *store) insertConsultation(coreUserID string, summary consultationSummary) (int64, error) {
 	if summary.Answers == nil {
 		summary.Answers = []qaPair{}
@@ -267,7 +246,7 @@ func (s *store) listConsultations(coreUserID string, limit int) ([]consultationR
 			log.Printf("consultations #%d: битый summary_json: %v", rec.ID, err)
 			continue
 		}
-		rec.Card = stored.finalCard
+		rec.Card = stored.FinalCard
 		rec.Answers = stored.Answers
 		if rec.Answers == nil {
 			rec.Answers = []qaPair{}

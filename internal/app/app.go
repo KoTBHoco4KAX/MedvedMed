@@ -12,6 +12,7 @@ import (
 
 	"github.com/joho/godotenv"
 
+	"medved-triage/internal/handler"
 	"medved-triage/internal/web"
 )
 
@@ -52,7 +53,7 @@ func Run() {
 		started: time.Now(),
 	}
 
-	mux := newMux(a)
+	mux := handler.New(a).Mux(a.static)
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           web.LogRequests(mux),
@@ -77,21 +78,4 @@ func Run() {
 		log.Printf("завершение: %v", err)
 	}
 	log.Println("МедВед: сервер остановлен")
-}
-
-func newMux(a *app) *http.ServeMux {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/health", a.handleHealth)
-	mux.HandleFunc("/api/auth", a.handleAuth)
-	mux.HandleFunc("/api/me", a.handleMe)
-	mux.HandleFunc("/api/chat/state", a.handleChatState)
-	mux.HandleFunc("/api/chat/answer", a.handleChatAnswer)
-	mux.HandleFunc("/api/chat/back", a.handleChatBack)
-	mux.HandleFunc("/api/chat/reset", a.handleChatReset)
-	mux.HandleFunc("/api/history", a.handleHistory)
-	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSONError(w, http.StatusNotFound, "неизвестный метод API")
-	})
-	mux.Handle("/", a.static)
-	return mux
 }

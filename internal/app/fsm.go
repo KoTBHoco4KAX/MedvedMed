@@ -928,12 +928,6 @@ func botMessage(step, text string) chatMessage {
 	return chatMessage{Role: "bot", Step: step, Text: text, At: time.Now()}
 }
 
-// progress — «шаг X из Y» с учётом условных шагов (meds_details, pregnancy).
-type progress struct {
-	Current int `json:"current"`
-	Total   int `json:"total"`
-}
-
 func progressFor(steps []stepSpec, step string, answered int) progress {
 	total := len(steps)
 	for i, s := range steps {
@@ -950,28 +944,6 @@ func progressFor(steps []stepSpec, step string, answered int) progress {
 		current = 1
 	}
 	return progress{Current: current, Total: total}
-}
-
-// chatState — ответ всех /api/chat/* эндпоинтов.
-type chatState struct {
-	SessionToken         string        `json:"sessionToken"`
-	FirstName            string        `json:"firstName"`
-	Age                  int           `json:"age"`
-	Sex                  int           `json:"sex"`
-	Step                 string        `json:"step"`
-	Question             string        `json:"question"`
-	Options              []string      `json:"options"`
-	AllowFreeText        bool          `json:"allowFreeText"`
-	CanGoBack            bool          `json:"canGoBack"`
-	Progress             progress      `json:"progress"`
-	Messages             []chatMessage `json:"messages"`
-	IsEmergency          bool          `json:"isEmergency"`
-	EmergencyReason      string        `json:"emergencyReason,omitempty"`
-	EmergencyInstruction string        `json:"emergencyInstruction,omitempty"`
-	IsChild              bool          `json:"isChild"`
-	ChildAge             string        `json:"childAge,omitempty"`
-	Completed            bool          `json:"completed"`
-	Card                 *finalCard    `json:"card,omitempty"`
 }
 
 func (s *chatSession) state() chatState {
@@ -1152,7 +1124,7 @@ func (a *app) answer(ctx context.Context, sess *chatSession, raw string) (chatSt
 
 	if next == stepResult {
 		card := a.generateCard(ctx, sess)
-		summary := consultationSummary{finalCard: card, Answers: sess.answerPairs()}
+		summary := consultationSummary{FinalCard: card, Answers: sess.answerPairs()}
 		if _, err := a.store.insertConsultation(sess.CoreUserID, summary); err != nil {
 			log.Printf("chat: сохранить консультацию: %v", err)
 		}

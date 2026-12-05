@@ -12,6 +12,8 @@ SQLite-история консультаций. Фронтенд — Vite + Reac
 ```text
 cmd/medved/main.go            тонкая точка входа (go run ./cmd/medved)
 internal/config/              .env, PUBLIC_URL, TUNA_DOMAIN
+internal/model/               доменные структуры и DTO API
+internal/handler/             HTTP-маршруты и контракт Backend
 internal/web/                 статика и HTTP-логирование
 internal/app/app.go           composition root: БД, сервер, graceful shutdown
 internal/app/config_compat.go алиас конфигурации и совместимость пакета

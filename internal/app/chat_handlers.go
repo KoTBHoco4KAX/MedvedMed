@@ -9,10 +9,6 @@ import (
 	"strings"
 )
 
-type answerRequest struct {
-	Answer string `json:"answer"`
-}
-
 const maxAnswerBody = 64 << 10
 
 // requireSession достаёт сессию по X-Session-Token или сразу отвечает 401.

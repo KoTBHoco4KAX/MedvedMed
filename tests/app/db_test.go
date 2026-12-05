@@ -95,7 +95,7 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 
 	// Консультации: карточка + человекочитаемые ответы пользователя.
 	summary := consultationSummary{
-		finalCard: finalCard{Specialty: "Врач-терапевт", Urgency: "Планово (в течение 3–5 дней)"},
+		FinalCard: finalCard{Specialty: "Врач-терапевт", Urgency: "Планово (в течение 3–5 дней)"},
 		Answers: []qaPair{
 			{Question: "Основная жалоба", Answer: "Боль"},
 			{Question: "Где болит", Answer: "Голова"},
