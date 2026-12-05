@@ -83,15 +83,6 @@ const (
 	doneText = "Готово — я собрал рекомендации по вашему состоянию."
 )
 
-// stepSpec — один шаг опроса. Label используется в истории обращений.
-type stepSpec struct {
-	ID            string
-	Label         string
-	Question      string
-	Options       []string
-	AllowFreeText bool
-}
-
 var (
 	complaintCategories = []string{"Боль", "Температура", "Дыхание", "ЖКТ", "Кожа", "Травма", "Головокружение, онемение, сон"}
 
@@ -1106,7 +1097,7 @@ func (a *app) answer(ctx context.Context, sess *chatSession, raw string) (chatSt
 	// 4) Один адаптивный вопрос DeepSeek после базовых вопросов о жалобе.
 	//    Если модель недоступна или ответила дольше 5 секунд — шаг молча пропускается.
 	if isBasicComplaintStep(sess.CurrentStep) && shouldAskClarification(sess) &&
-		strings.TrimSpace(a.cfg.DeepSeekAPIKey) != "" {
+		strings.TrimSpace(a.Config.DeepSeekAPIKey) != "" {
 		clarification, err := a.requestClarification(ctx, sess)
 		if err != nil {
 			log.Printf("clarification: %v — пропускаю уточняющий вопрос", err)
@@ -1127,7 +1118,7 @@ func (a *app) answer(ctx context.Context, sess *chatSession, raw string) (chatSt
 	if next == stepResult {
 		card := a.generateCard(ctx, sess)
 		summary := consultationSummary{FinalCard: card, Answers: sess.answerPairs()}
-		if _, err := a.store.insertConsultation(sess.CoreUserID, summary); err != nil {
+		if _, err := a.repo().insertConsultation(sess.CoreUserID, summary); err != nil {
 			log.Printf("chat: сохранить консультацию: %v", err)
 		}
 		sess.Messages = append(sess.Messages,
@@ -1138,7 +1129,7 @@ func (a *app) answer(ctx context.Context, sess *chatSession, raw string) (chatSt
 		sess.Messages = append(sess.Messages, botMessage(next, nextSpec.Question))
 	}
 
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1186,7 +1177,7 @@ func (a *app) answerAdditional(sess *chatSession, text string, now time.Time) (c
 		sess.Messages = append(sess.Messages, botMessage(stepAdditionalSymptoms, "Есть ли что-то ещё помимо этого?"))
 	}
 
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1229,7 +1220,7 @@ func (a *app) answerChronic(sess *chatSession, text string, patientAge int, now 
 		sess.Messages = append(sess.Messages, botMessage(stepChronic, "Есть ли ещё хронические заболевания?"))
 	}
 
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1280,7 +1271,7 @@ func (a *app) answerHabits(sess *chatSession, text string, patientAge int, now t
 		sess.Messages = append(sess.Messages, botMessage(stepHabits, question))
 	}
 
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1295,7 +1286,7 @@ func (a *app) enterEmergency(sess *chatSession, hit *emergencyHit, now time.Time
 	sess.Messages = append(sess.Messages, chatMessage{
 		Role: "emergency", Step: stepEmergency, Text: emergencyMessage(hit), At: now,
 	})
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1550,7 +1541,7 @@ func (a *app) backToPrevious(sess *chatSession) (chatState, error) {
 		sess.CurrentStep = target
 		sess.Messages = append(sess.Messages, botMessage(target, spec.Question))
 
-		if err := a.store.saveSession(sess); err != nil {
+		if err := a.repo().saveSession(sess); err != nil {
 			log.Printf("chat: сохранить сессию при возврате: %v", err)
 			return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 		}
@@ -1566,7 +1557,7 @@ func (a *app) backToPrevious(sess *chatSession) (chatState, error) {
 		}
 		sess.Messages = trimHabitsReturn(sess.Messages)
 
-		if err := a.store.saveSession(sess); err != nil {
+		if err := a.repo().saveSession(sess); err != nil {
 			log.Printf("chat: сохранить сессию при возврате: %v", err)
 			return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 		}
@@ -1584,7 +1575,7 @@ func (a *app) backToPrevious(sess *chatSession) (chatState, error) {
 	sess.CurrentStep = target
 	sess.Messages = append(sess.Messages, botMessage(target, spec.Question))
 
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию при возврате: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1603,7 +1594,7 @@ func (a *app) backInMultiSelect(sess *chatSession, step string) (chatState, erro
 
 	sess.CurrentStep = step
 	sess.Messages = trimLastMultiSelectExchange(sess.Messages, step)
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию при возврате: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1636,7 +1627,7 @@ func (a *app) backInHabits(sess *chatSession) (chatState, error) {
 	sess.CurrentStep = stepHabits
 	sess.Messages = trimLastHabitExchange(sess.Messages)
 
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сохранить сессию при возврате: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сохранить состояние опроса.")
 	}
@@ -1646,7 +1637,7 @@ func (a *app) backInHabits(sess *chatSession) (chatState, error) {
 // reset возвращает сессию в начало опроса, сохраняя авторизацию и данные пользователя.
 func (a *app) reset(sess *chatSession) (chatState, error) {
 	initSession(sess)
-	if err := a.store.saveSession(sess); err != nil {
+	if err := a.repo().saveSession(sess); err != nil {
 		log.Printf("chat: сбросить сессию: %v", err)
 		return chatState{}, newAPIError(500, "Не удалось сбросить опрос.")
 	}

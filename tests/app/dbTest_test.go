@@ -39,7 +39,7 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 	}
 
 	var mode string
-	if err := st.db.QueryRow("PRAGMA journal_mode").Scan(&mode); err != nil {
+	if err := st.DB.QueryRow("PRAGMA journal_mode").Scan(&mode); err != nil {
 		t.Fatalf("journal_mode: %v", err)
 	}
 	if !strings.EqualFold(mode, "wal") {
@@ -55,7 +55,7 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 	}
 
 	// Двигаем опрос на один шаг вперёд.
-	a := &app{store: st}
+	a := newTestApp(st)
 	if _, err := a.answer(context.Background(), sess, "Понятно, начать опрос"); err != nil {
 		t.Fatalf("answer: %v", err)
 	}
@@ -119,7 +119,7 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 	}
 
 	// Старые записи без answers должны читаться с пустым списком.
-	if _, err := st2.db.Exec(
+	if _, err := st2.DB.Exec(
 		`INSERT INTO consultations (core_user_id, summary_json, created_at) VALUES (?, ?, ?)`,
 		"core-legacy", `{"specialty":"Врач-терапевт","urgency":"Планово (в течение 3–5 дней)"}`, formatStoredTime(time.Now()),
 	); err != nil {
@@ -145,7 +145,7 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 func tableColumns(t *testing.T, st *store, table string) []string {
 	t.Helper()
 
-	rows, err := st.db.Query("PRAGMA table_info(" + table + ")")
+	rows, err := st.DB.Query("PRAGMA table_info(" + table + ")")
 	if err != nil {
 		t.Fatalf("table_info(%s): %v", table, err)
 	}

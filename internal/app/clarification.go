@@ -21,13 +21,6 @@ const (
 	clarificationTimeout = 5 * time.Second
 )
 
-// aiClarification — один адаптивный уточняющий вопрос от DeepSeek.
-type aiClarification struct {
-	Need     bool     `json:"need_clarification"`
-	Question string   `json:"question"`
-	Options  []string `json:"options"`
-}
-
 const clarificationSystemPrompt = `Ты — медицинский триаж-ассистент сервиса «МедВед». По ответам о текущей жалобе реши, достаточно ли данных для безопасной маршрутизации или нужен ОДИН короткий уточняющий вопрос, чтобы отличить бытовое недомогание от опасного состояния.
 
 Правила:
@@ -143,10 +136,10 @@ func parseClarificationContent(content string) (*aiClarification, error) {
 
 // requestClarification просит у DeepSeek один уточняющий вопрос с лимитом 5 секунд.
 func (a *app) requestClarification(ctx context.Context, sess *chatSession) (*aiClarification, error) {
-	if a == nil || strings.TrimSpace(a.cfg.DeepSeekAPIKey) == "" {
+	if a == nil || strings.TrimSpace(a.Config.DeepSeekAPIKey) == "" {
 		return nil, errors.New("DEEPSEEK_API_KEY не задан")
 	}
-	if a.llm == nil {
+	if a.LLM == nil {
 		return nil, errors.New("HTTP-клиент DeepSeek не инициализирован")
 	}
 
@@ -173,9 +166,9 @@ func (a *app) requestClarification(ctx context.Context, sess *chatSession) (*aiC
 		return nil, fmt.Errorf("собрать запрос уточнения: %w", err)
 	}
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Authorization", "Bearer "+a.cfg.DeepSeekAPIKey)
+	request.Header.Set("Authorization", "Bearer "+a.Config.DeepSeekAPIKey)
 
-	response, err := a.llm.Do(request)
+	response, err := a.LLM.Do(request)
 	if err != nil {
 		return nil, fmt.Errorf("DeepSeek недоступен: %w", err)
 	}

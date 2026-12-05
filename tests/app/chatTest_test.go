@@ -26,7 +26,7 @@ func TestChatStateResetsLegacyStep(t *testing.T) {
 		t.Fatalf("saveSession: %v", err)
 	}
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	request := httptest.NewRequest(http.MethodGet, "/api/chat/state", nil)
 	request.Header.Set("X-Session-Token", sess.ID)
 	recorder := serveHTTP(a, request)
@@ -76,7 +76,7 @@ func TestHistoryReturnsAnswers(t *testing.T) {
 		t.Fatalf("insertConsultation: %v", err)
 	}
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	request := httptest.NewRequest(http.MethodGet, "/api/history", nil)
 	request.Header.Set("X-Session-Token", sess.ID)
 	recorder := serveHTTP(a, request)
@@ -119,7 +119,7 @@ func TestChatHabitsCycleOverHTTP(t *testing.T) {
 		t.Fatalf("saveSession: %v", err)
 	}
 
-	a := &app{store: st}
+	a := newTestApp(st)
 
 	state := getChatStateHTTP(t, a, sess.ID)
 	if state.Step != stepHabits {
@@ -197,7 +197,7 @@ func TestChatStateRequiresToken(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	recorder := serveHTTP(a, httptest.NewRequest(http.MethodGet, "/api/chat/state", nil))
 
 	if recorder.Code != http.StatusUnauthorized {

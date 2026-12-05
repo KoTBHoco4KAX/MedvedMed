@@ -1,20 +1,13 @@
 package config
 
 import (
+	"medved-triage/internal/model"
+
 	"os"
 	"strings"
 )
 
-type Config struct {
-	Port             string
-	DevMode          bool
-	CoreURL          string
-	CoreServiceToken string
-	StaticDir        string
-	DBPath           string
-	DeepSeekAPIKey   string
-	PublicURL        string
-}
+type Config = model.Config
 
 func Load() Config {
 	port := envOr("PORT", "8080")

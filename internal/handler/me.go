@@ -12,7 +12,7 @@ func (h *Handler) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := h.backend.CurrentUser(strings.TrimSpace(r.Header.Get("X-Session-Token")))
+	response, err := h.Backend.CurrentUser(strings.TrimSpace(r.Header.Get("X-Session-Token")))
 	if err != nil {
 		writeError(w, err)
 		return

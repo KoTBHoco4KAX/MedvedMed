@@ -13,17 +13,11 @@ import (
 	"github.com/joho/godotenv"
 
 	"medved-triage/internal/handler"
+	"medved-triage/internal/model"
 	"medved-triage/internal/web"
 )
 
-type app struct {
-	cfg     config
-	store   *store
-	client  *http.Client // Core API, 10 c
-	llm     *http.Client // DeepSeek, 20 c
-	static  http.Handler
-	started time.Time
-}
+type app model.App // структура объявлена в internal/model
 
 // Run загружает конфигурацию, поднимает HTTP-сервер и ждёт SIGINT/SIGTERM.
 // Это единственная точка входа пакета: детали HTTP и FSM остаются внутри.
@@ -45,15 +39,15 @@ func Run() {
 	}()
 
 	a := &app{
-		cfg:     cfg,
-		store:   db,
-		client:  &http.Client{Timeout: 10 * time.Second},
-		llm:     &http.Client{Timeout: llmTimeout},
-		static:  web.SPAHandler(cfg.StaticDir),
-		started: time.Now(),
+		Config:  cfg,
+		Store:   (*model.Store)(db),
+		Client:  &http.Client{Timeout: 10 * time.Second},
+		LLM:     &http.Client{Timeout: llmTimeout},
+		Static:  web.SPAHandler(cfg.StaticDir),
+		Started: time.Now(),
 	}
 
-	mux := handler.New(a).Mux(a.static)
+	mux := handler.New(a).Mux(a.Static)
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           web.LogRequests(mux),
@@ -78,4 +72,7 @@ func Run() {
 		log.Printf("завершение: %v", err)
 	}
 	log.Println("МедВед: сервер остановлен")
+}
+func (a *app) repo() *store {
+	return (*store)(a.Store)
 }

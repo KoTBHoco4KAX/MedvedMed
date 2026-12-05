@@ -23,7 +23,7 @@ func (h *Handler) chatAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	state, err := h.backend.ChatAnswer(r.Context(), strings.TrimSpace(r.Header.Get("X-Session-Token")), payload.Answer)
+	state, err := h.Backend.ChatAnswer(r.Context(), strings.TrimSpace(r.Header.Get("X-Session-Token")), payload.Answer)
 	if err != nil {
 		writeError(w, err)
 		return

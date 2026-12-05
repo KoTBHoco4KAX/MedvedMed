@@ -291,7 +291,7 @@ func TestDynamicRouteSkipsMedsDetails(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 
 	walk := func(sess *chatSession, answers ...string) chatState {
 		t.Helper()
@@ -365,7 +365,7 @@ func TestBackRemovesConditionalStep(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-back", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -424,7 +424,7 @@ func TestRadiatingPainStopsSurveyAtSuddenOnset(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-acs-1", "Тест", 45, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -466,7 +466,7 @@ func TestAdditionalSymptomTriggersEmergency(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-acs-2", "Тест", 52, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -508,7 +508,7 @@ func TestNoEmergencyForNonRadiatingPain(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-acs-3", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -634,7 +634,7 @@ func TestAllergiesFlowOpensDetails(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-allergy", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -866,7 +866,7 @@ func setupHabitsSession(t *testing.T) (*app, *store, *chatSession) {
 		t.Fatalf("openStore: %v", err)
 	}
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-habits", "Тест", 30, 1)
 	if err != nil {
 		st.close()
@@ -942,7 +942,7 @@ func TestChildModeFlowAndBack(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-child", "Тест", 38, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -999,7 +999,7 @@ func TestChildFeverRedFlagFlow(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	// Взрослый аккаунт родителя — именно поэтому нужен явный детский профиль.
 	sess, err := st.createSession("u-child-fever", "Родитель", 40, 1)
 	if err != nil {
@@ -1043,7 +1043,7 @@ func TestAllergyHistoryDoesNotTriggerEmergency(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-allergy-history", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1102,7 +1102,7 @@ func TestTemperatureRouteSkipsSeverity(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-temp", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1157,7 +1157,7 @@ func TestChildHighFeverButtonTriggersEmergency(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-child-temp", "Родитель", 40, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1277,7 +1277,7 @@ func TestHeavyHeadAfterSleepIsNotEmergency(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-heavy-head", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1351,7 +1351,7 @@ func TestAIClarificationAnswerAdvances(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-ai", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1395,7 +1395,7 @@ func TestAIClarificationSkippedWithoutMarker(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-no-ai", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1452,7 +1452,7 @@ func TestBackAndProgressWithClarificationAndPregnancy(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-ai-back", "Тест", 30, 2)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1557,7 +1557,7 @@ func TestChestLocationTriggersEmergency(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	for index, location := range []string{"Грудная клетка", "Сердце / область сердца"} {
 		sess, err := st.createSession(fmt.Sprintf("u-chest-%d", index), "Тест", 40, 1)
 		if err != nil {
@@ -1587,7 +1587,7 @@ func TestAcuteAbdomenContextTriggersEmergency(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 
 	t.Run("резкий характер", func(t *testing.T) {
 		sess, err := st.createSession("u-abdomen-1", "Тест", 35, 1)
@@ -1643,7 +1643,7 @@ func TestAIClarificationRedFlag(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-ai-red", "Тест", 40, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1677,7 +1677,7 @@ func TestHeadTraumaContextOnAIClarification(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-ai-head", "Тест", 40, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1733,7 +1733,7 @@ func TestAdditionalAndChronicMultiSelect(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-multi", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1813,7 +1813,7 @@ func TestBackInMultiSelectTrimsMessages(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-multi-back", "Тест", 30, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -1983,7 +1983,7 @@ func TestHabitsChildNoneAndBack(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	session, err := st.createSession("u-habits-child", "Тест", 38, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
@@ -2064,7 +2064,7 @@ func TestChildChronicCycle(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st}
+	a := newTestApp(st)
 	sess, err := st.createSession("u-child-chronic", "Тест", 38, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)

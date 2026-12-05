@@ -12,6 +12,8 @@ import (
 	"time"
 
 	_ "modernc.org/sqlite"
+
+	"medved-triage/internal/model"
 )
 
 var errSessionNotFound = errors.New("session not found")
@@ -43,11 +45,8 @@ CREATE INDEX IF NOT EXISTS idx_consultations_core_user
     ON consultations (core_user_id, created_at DESC);
 `
 
-// store — доступ к SQLite. В таблицах сессий нет ПДн: только core _id,
-// имя для приветствия, возраст и пол.
-type store struct {
-	db *sql.DB
-}
+// store — именованный тип поверх model.Store: SQL-методы остаются в app.
+type store model.Store
 
 func openStore(path string) (*store, error) {
 	if strings.TrimSpace(path) == "" {
@@ -77,7 +76,7 @@ func openStore(path string) (*store, error) {
 	}
 
 	log.Printf("БД SQLite готова: %s (journal_mode=WAL)", path)
-	return &store{db: db}, nil
+	return &store{DB: db}, nil
 }
 
 func applyPragmas(db *sql.DB) error {
@@ -101,12 +100,12 @@ func applyPragmas(db *sql.DB) error {
 }
 
 func (s *store) close() error {
-	return s.db.Close()
+	return s.DB.Close()
 }
 
 // loadSession читает сессию по sessionToken (он же sessions.id).
 func (s *store) loadSession(id string) (*chatSession, error) {
-	row := s.db.QueryRow(`
+	row := s.DB.QueryRow(`
 		SELECT id, core_user_id, first_name, age, sex, current_step,
 		       history_stack_json, answers_json, messages_json,
 		       is_emergency, emergency_reason, updated_at
@@ -147,7 +146,7 @@ func (s *store) saveSession(sess *chatSession) error {
 		emergency = 1
 	}
 
-	_, err := s.db.Exec(`
+	_, err := s.DB.Exec(`
 		INSERT INTO sessions (
 			id, core_user_id, first_name, age, sex, current_step,
 			history_stack_json, answers_json, messages_json,
@@ -204,7 +203,7 @@ func (s *store) insertConsultation(coreUserID string, summary consultationSummar
 	if err != nil {
 		return 0, fmt.Errorf("сериализовать карточку: %w", err)
 	}
-	res, err := s.db.Exec(
+	res, err := s.DB.Exec(
 		`INSERT INTO consultations (core_user_id, summary_json, created_at) VALUES (?, ?, ?)`,
 		coreUserID, string(payload), formatStoredTime(time.Now()),
 	)
@@ -218,7 +217,7 @@ func (s *store) listConsultations(coreUserID string, limit int) ([]consultationR
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	rows, err := s.db.Query(`
+	rows, err := s.DB.Query(`
 		SELECT id, summary_json, created_at
 		FROM consultations
 		WHERE core_user_id = ?

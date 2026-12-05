@@ -12,7 +12,7 @@ import (
 func (a *app) Authenticate(ctx context.Context, token string) (model.AuthResponse, error) {
 	token = strings.TrimSpace(token)
 
-	if a.cfg.DevMode {
+	if a.Config.DevMode {
 		return a.createSession(devUserID, devUserName, devUserAge, devUserSex)
 	}
 	if token == "" {
@@ -27,11 +27,11 @@ func (a *app) Authenticate(ctx context.Context, token string) (model.AuthRespons
 	if err != nil {
 		return model.AuthResponse{}, &apiError{Status: 502, Message: "Core вернул некорректную дату рождения"}
 	}
-	return a.createSession(user.ID, user.firstName(), age, user.Sex)
+	return a.createSession(user.ID, user.FirstName(), age, user.Sex)
 }
 
 func (a *app) createSession(coreUserID, firstName string, age, sex int) (model.AuthResponse, error) {
-	sess, err := a.store.createSession(coreUserID, firstName, age, sex)
+	sess, err := a.repo().createSession(coreUserID, firstName, age, sex)
 	if err != nil {
 		return model.AuthResponse{}, err
 	}
@@ -40,6 +40,6 @@ func (a *app) createSession(coreUserID, firstName string, age, sex int) (model.A
 		FirstName:    sess.FirstName,
 		Age:          sess.Age,
 		Sex:          sess.Sex,
-		PublicURL:    a.cfg.PublicURL,
+		PublicURL:    a.Config.PublicURL,
 	}, nil
 }

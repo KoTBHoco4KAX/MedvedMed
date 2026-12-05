@@ -12,58 +12,26 @@ import (
 	"time"
 )
 
-// apiError — ошибка, которую можно отдать фронту с нужным HTTP-статусом.
-type apiError struct {
-	Status  int
-	Message string
-}
-
-func (e *apiError) Error() string { return e.Message }
-
-// HTTPStatus позволяет transport-слою не знать о конкретном типе ошибки.
-func (e *apiError) HTTPStatus() int { return e.Status }
-
+// apiError — алиас доменной ошибки из internal/model.
 func newAPIError(status int, message string) *apiError {
 	return &apiError{Status: status, Message: message}
 }
 
-// coreUser — подмножество ответа Core, которое нам реально нужно.
-type coreUser struct {
-	ID        string `json:"_id"`
-	BirthDate string `json:"birthDate"`
-	Sex       int    `json:"sex"`
-	FullName  struct {
-		FirstName string `json:"firstName"`
-	} `json:"full_name"`
-	FullNameCamel struct {
-		FirstName string `json:"firstName"`
-	} `json:"fullName"`
-}
-
-// firstName возвращает имя для приветствия. Если Core не отдал имя —
-// возвращается пустая строка (фронт не должен рисовать «Привет, !»).
-func (u *coreUser) firstName() string {
-	if name := strings.TrimSpace(u.FullName.FirstName); name != "" {
-		return name
-	}
-	return strings.TrimSpace(u.FullNameCamel.FirstName)
-}
-
 // fetchCoreUser запрашивает пользователя в Core по токену из мини-аппа MAX.
 func (a *app) fetchCoreUser(ctx context.Context, token string) (*coreUser, error) {
-	if a.cfg.CoreURL == "" {
+	if a.Config.CoreURL == "" {
 		return nil, newAPIError(http.StatusInternalServerError, "CORE_URL не задан в .env")
 	}
 
-	endpoint := a.cfg.CoreURL + "/api/v3/users/user-for-external-service?token=" + url.QueryEscape(token)
+	endpoint := a.Config.CoreURL + "/api/v3/users/user-for-external-service?token=" + url.QueryEscape(token)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return nil, newAPIError(http.StatusInternalServerError, "не удалось собрать запрос к Core")
 	}
-	req.Header.Set("Authorization", "Bearer "+a.cfg.CoreServiceToken)
+	req.Header.Set("Authorization", "Bearer "+a.Config.CoreServiceToken)
 	req.Header.Set("Accept", "application/json")
 
-	resp, err := a.client.Do(req)
+	resp, err := a.Client.Do(req)
 	if err != nil {
 		return nil, newAPIError(http.StatusBadGateway, "Core недоступен, попробуйте позже")
 	}

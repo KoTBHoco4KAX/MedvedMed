@@ -1,9 +1,10 @@
 package handler
 
-type Handler struct {
-	backend Backend
-}
+import "medved-triage/internal/model"
 
-func New(backend Backend) *Handler {
-	return &Handler{backend: backend}
+// Handler — именованный тип поверх model.Handler: HTTP-методы остаются здесь.
+type Handler model.Handler
+
+func New(backend model.Backend) *Handler {
+	return &Handler{Backend: backend}
 }

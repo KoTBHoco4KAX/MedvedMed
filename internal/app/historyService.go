@@ -7,5 +7,5 @@ func (a *app) History(token string) ([]model.ConsultationRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	return a.store.listConsultations(sess.CoreUserID, 50)
+	return a.repo().listConsultations(sess.CoreUserID, 50)
 }

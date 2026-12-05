@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"medved-triage/internal/model"
 )
 
 func TestHealthEndpoint(t *testing.T) {
@@ -28,7 +30,7 @@ func TestDevModeUsesMockWomanEvenWithRealToken(t *testing.T) {
 	}
 	defer st.close()
 
-	a := &app{store: st, cfg: config{DevMode: true}}
+	a := &app{Store: (*model.Store)(st), Config: config{DevMode: true}}
 	req := httptest.NewRequest(http.MethodPost, "/api/auth", strings.NewReader(`{"token":"real-max-token"}`))
 	req.Header.Set("Content-Type", "application/json")
 	rec := serveHTTP(a, req)

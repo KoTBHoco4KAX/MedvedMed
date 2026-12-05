@@ -30,28 +30,6 @@ func emergencyReason(risk, action string) string {
 	return risk + "\n\nЧто делать до приезда скорой: " + action
 }
 
-// emergencyHit — сработавший красный флаг.
-type emergencyHit struct {
-	ID     string
-	Title  string
-	Reason string
-}
-
-type emergencyRule struct {
-	ID      string
-	Title   string
-	Reason  string
-	Pattern *regexp.Regexp
-	Custom  func(text string, age int, isChild bool) bool
-}
-
-func (r *emergencyRule) matches(text string, age int, isChild bool) bool {
-	if r.Custom != nil {
-		return r.Custom(text, age, isChild)
-	}
-	return r.Pattern != nil && r.Pattern.MatchString(text)
-}
-
 // mustNormalizedRegexp прогоняет эталонный паттерн через ту же нормализацию,
 // что и ввод пользователя: нижний регистр, ё→е и сжатие повторяющихся букв.
 // Слова, которые схлопнулись (жжение → жение), дополнительно получают границу
@@ -148,7 +126,7 @@ func detectEmergency(text string, age int, childMode ...bool) (*emergencyHit, bo
 		return nil, false
 	}
 	for i := range emergencyRules {
-		if emergencyRules[i].matches(normalized, age, isChild) {
+		if emergencyRules[i].Matches(normalized, age, isChild) {
 			// Одышка только при нагрузке — не экстренный признак, если в покое дыхание нормальное.
 			if emergencyRules[i].ID == "dyspnea" && (dyspneaExcluded(normalized) || mildExertionalDyspnea(normalized)) {
 				continue
@@ -240,15 +218,6 @@ var optionRedFlags = []optionRedFlag{
 	// Выраженность при боли в животе
 	{Step: stepComplaintSeverity, Option: "Нестерпимо / острая", Location: "Живот", HitID: "acute_abdomen"},
 	{Step: stepComplaintSeverity, Option: "Нестерпимо / острая", Location: "Боль / тяжесть в животе", HitID: "acute_abdomen"},
-}
-
-type optionRedFlag struct {
-	Step      string
-	Option    string
-	Category  string
-	Location  string
-	ChildOnly bool
-	HitID     string
 }
 
 // optionRedFlagHit ищет явный красный флаг, привязанный к выбранной кнопке.

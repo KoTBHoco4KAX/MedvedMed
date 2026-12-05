@@ -9,7 +9,7 @@ func (a *app) ChatState(token string) (model.ChatState, error) {
 	}
 	if len(sess.Messages) == 0 {
 		initSession(sess)
-		if err := a.store.saveSession(sess); err != nil {
+		if err := a.repo().saveSession(sess); err != nil {
 			return model.ChatState{}, err
 		}
 	}

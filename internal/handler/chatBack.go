@@ -12,7 +12,7 @@ func (h *Handler) chatBack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	state, err := h.backend.ChatBack(strings.TrimSpace(r.Header.Get("X-Session-Token")))
+	state, err := h.Backend.ChatBack(strings.TrimSpace(r.Header.Get("X-Session-Token")))
 	if err != nil {
 		writeError(w, err)
 		return

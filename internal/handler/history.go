@@ -12,7 +12,7 @@ func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	items, err := h.backend.History(strings.TrimSpace(r.Header.Get("X-Session-Token")))
+	items, err := h.Backend.History(strings.TrimSpace(r.Header.Get("X-Session-Token")))
 	if err != nil {
 		writeError(w, err)
 		return

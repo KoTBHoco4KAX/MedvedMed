@@ -29,28 +29,6 @@ const (
 	urgencySelfCare  = "self_care"
 )
 
-type deepSeekMessage struct {
-	Role    string `json:"role"`
-	Content string `json:"content"`
-}
-
-type deepSeekRequest struct {
-	Model          string            `json:"model"`
-	Messages       []deepSeekMessage `json:"messages"`
-	ResponseFormat map[string]string `json:"response_format"`
-	Temperature    float64           `json:"temperature"`
-	MaxTokens      int               `json:"max_tokens"`
-	Stream         bool              `json:"stream"`
-}
-
-type deepSeekResponse struct {
-	Choices []struct {
-		Message struct {
-			Content string `json:"content"`
-		} `json:"message"`
-	} `json:"choices"`
-}
-
 const systemPrompt = `Ты — дружелюбный медицинский ассистент-маршрутизатор сервиса «МедВед». Ты помогаешь человеку понять, к какому врачу и как срочно обратиться, и объясняешь, что подготовить к приёму.
 
 Строгие правила:
@@ -85,7 +63,7 @@ const systemPrompt = `Ты — дружелюбный медицинский а�
 func (a *app) generateCard(ctx context.Context, sess *chatSession) finalCard {
 	fallback := localCard(sess)
 
-	if strings.TrimSpace(a.cfg.DeepSeekAPIKey) == "" {
+	if strings.TrimSpace(a.Config.DeepSeekAPIKey) == "" {
 		log.Printf("llm: DEEPSEEK_API_KEY не задан — карточка собрана локальными правилами")
 		return fallback
 	}
@@ -122,9 +100,9 @@ func (a *app) requestDeepSeek(ctx context.Context, sess *chatSession) (finalCard
 		return finalCard{}, fmt.Errorf("собрать запрос: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+a.cfg.DeepSeekAPIKey)
+	req.Header.Set("Authorization", "Bearer "+a.Config.DeepSeekAPIKey)
 
-	resp, err := a.llm.Do(req)
+	resp, err := a.LLM.Do(req)
 	if err != nil {
 		return finalCard{}, fmt.Errorf("DeepSeek недоступен: %w", err)
 	}

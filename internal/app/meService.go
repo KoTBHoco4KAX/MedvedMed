@@ -13,11 +13,11 @@ func (a *app) CurrentUser(token string) (model.MeResponse, error) {
 		return model.MeResponse{}, &apiError{Status: 401, Message: "Заголовок X-Session-Token не передан."}
 	}
 
-	sess, err := a.store.loadSession(token)
+	sess, err := a.repo().loadSession(token)
 	if err != nil {
 		return model.MeResponse{}, err
 	}
-	if a.cfg.DevMode && sess.CoreUserID != devUserID {
+	if a.Config.DevMode && sess.CoreUserID != devUserID {
 		return model.MeResponse{}, &apiError{Status: 401, Message: "DEV_MODE: используется тестовый пользователь. Обновите страницу."}
 	}
 
@@ -26,7 +26,7 @@ func (a *app) CurrentUser(token string) (model.MeResponse, error) {
 		FirstName: sess.FirstName,
 		Age:       sess.Age,
 		Sex:       sess.Sex,
-		PublicURL: a.cfg.PublicURL,
+		PublicURL: a.Config.PublicURL,
 		CreatedAt: sess.UpdatedAt,
 	}, nil
 }

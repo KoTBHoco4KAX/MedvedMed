@@ -203,7 +203,7 @@ func TestLocalCardPreparationTipsHasTwoBlocks(t *testing.T) {
 }
 
 func TestGenerateCardWithoutAPIKey(t *testing.T) {
-	a := &app{cfg: config{}} // ключ пустой, LLM не вызывается
+	a := &app{Config: config{}} // ключ пустой, LLM не вызывается
 	sess := &chatSession{
 		Age: 32,
 		Sex: 1,

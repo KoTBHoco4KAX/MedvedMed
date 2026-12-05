@@ -22,7 +22,7 @@ func (h *Handler) auth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := h.backend.Authenticate(r.Context(), payload.Token)
+	response, err := h.Backend.Authenticate(r.Context(), payload.Token)
 	if err != nil {
 		writeError(w, err)
 		return
