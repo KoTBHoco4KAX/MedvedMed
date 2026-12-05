@@ -18,9 +18,15 @@
 │       ├── emergency.go        # красные флаги и их правила
 │       ├── llm.go              # DeepSeek/локальная карточка
 │       ├── clarification.go    # AI-уточняющий вопрос
-│       ├── core_client.go      # клиент MAX Core
-│       ├── http_handlers.go    # HTTP API
-│       └── chat_handlers.go    # чат-эндпоинты
+│       ├── coreClient.go       # клиент MAX Core
+│       ├── authHandler.go      # /api/auth
+│       ├── meHandler.go        # /api/me
+│       ├── healthHandler.go    # /api/health
+│       ├── chatStateHandler.go # /api/chat/state
+│       ├── chatAnswerHandler.go# /api/chat/answer
+│       ├── chatBackHandler.go  # /api/chat/back
+│       ├── chatResetHandler.go # /api/chat/reset
+│       └── historyHandler.go   # /api/history
 ├── tests/app/                  # тесты приложения отдельно от production-кода
 ├── tests/config/               # тесты конфигурации отдельно от production-кода
 ├── frontend/src/
