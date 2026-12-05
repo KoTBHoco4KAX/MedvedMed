@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"medved-triage/internal/model"
 )
 
 const (
@@ -925,7 +927,7 @@ func initSession(sess *chatSession) {
 }
 
 func botMessage(step, text string) chatMessage {
-	return chatMessage{Role: "bot", Step: step, Text: text, At: time.Now()}
+	return model.NewBotMessage(step, text)
 }
 
 func progressFor(steps []stepSpec, step string, answered int) progress {

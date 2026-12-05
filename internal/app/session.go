@@ -12,12 +12,7 @@ type chatSession model.Session
 
 // lastCard возвращает последнюю сгенерированную карточку (шаг result).
 func (s *chatSession) lastCard() *finalCard {
-	for i := len(s.Messages) - 1; i >= 0; i-- {
-		if s.Messages[i].Role == "card" && s.Messages[i].Card != nil {
-			return s.Messages[i].Card
-		}
-	}
-	return nil
+	return (*model.Session)(s).LastCard()
 }
 
 func randomToken(nBytes int) (string, error) {
