@@ -17,12 +17,12 @@ func (a *app) CurrentUser(token string) (model.MeResponse, error) {
 	if err != nil {
 		return model.MeResponse{}, err
 	}
-	if a.Config.DevMode && sess.CoreUserID != devUserID {
+	if a.Config.DevMode && sess.TelegramUserID != devUserID {
 		return model.MeResponse{}, &apiError{Status: 401, Message: "DEV_MODE: используется тестовый пользователь. Обновите страницу."}
 	}
 
 	return model.MeResponse{
-		UserID:    sess.CoreUserID,
+		UserID:    sess.TelegramUserID,
 		FirstName: sess.FirstName,
 		Age:       sess.Age,
 		Sex:       sess.Sex,

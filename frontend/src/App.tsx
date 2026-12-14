@@ -10,9 +10,12 @@ import {
   resetChat,
   saveToken,
   sendAnswer,
+  type AuthProfile,
 } from './api'
 import type { ChatMessage, ChatState, HistoryItem } from './types'
+import { telegramInitData } from './lib/telegram'
 import { Header, ProgressBar } from './components/layout/Header'
+import { ProfileForm } from './components/onboarding/ProfileForm'
 import { MessageBubble, TypingBubble } from './components/chat/MessageBubble'
 import { Composer } from './components/chat/Composer'
 import { ResultCard } from './components/result/ResultCard'
@@ -21,7 +24,7 @@ import { HistoryPanel } from './components/result/HistoryPanel'
 import { EmergencyGuideModal } from './components/modals/EmergencyGuideModal'
 import { BodyMapModal } from './components/modals/BodyMapModal'
 
-type Phase = 'booting' | 'chat' | 'denied' | 'failed'
+type Phase = 'booting' | 'profile' | 'chat' | 'denied' | 'failed'
 type View = 'chat' | 'history'
 type Pending = null | 'answer' | 'back' | 'reset'
 
@@ -37,6 +40,7 @@ function asApiError(error: unknown): ApiError {
 export default function App() {
   const [phase, setPhase] = useState<Phase>('booting')
   const [notice, setNotice] = useState('')
+  const [profileFirstName, setProfileFirstName] = useState('')
   const [chat, setChat] = useState<ChatState | null>(null)
   const [view, setView] = useState<View>('chat')
   const [pending, setPending] = useState<Pending>(null)
@@ -64,28 +68,24 @@ export default function App() {
   }, [])
 
   const bootstrap = useCallback(async () => {
-    const urlToken = (new URLSearchParams(window.location.search).get('token') ?? '').trim()
-    if (urlToken !== '') {
-      // Токен одноразовый: сразу убираем его из адресной строки.
-      window.history.replaceState({}, '', window.location.pathname)
-    }
-
     try {
-      if (urlToken === '') {
-        const stored = readToken()
-        if (stored !== '') {
-          try {
-            await loadChat(stored)
-            return
-          } catch (error) {
-            // Сессия в SQLite могла истечь — пробуем авторизоваться заново.
-            if (!(error instanceof ApiError) || error.status !== 401) throw error
-            dropToken()
-          }
+      const stored = readToken()
+      if (stored !== '') {
+        try {
+          await loadChat(stored)
+          return
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 401) throw error
+          dropToken()
         }
       }
 
-      const session = await auth(urlToken)
+      const session = await auth(telegramInitData())
+      if (session.profileRequired) {
+        setProfileFirstName(session.firstName)
+        setPhase('profile')
+        return
+      }
       saveToken(session.sessionToken)
       await loadChat(session.sessionToken)
     } catch (error) {
@@ -98,6 +98,18 @@ export default function App() {
       setPhase('failed')
     }
   }, [deny, loadChat])
+
+  const submitProfile = useCallback(
+    async (profile: AuthProfile) => {
+      const session = await auth(telegramInitData(), profile)
+      if (session.profileRequired || !session.sessionToken) {
+        throw new Error('Не удалось создать сессию. Попробуйте ещё раз.')
+      }
+      saveToken(session.sessionToken)
+      await loadChat(session.sessionToken)
+    },
+    [loadChat],
+  )
 
   useEffect(() => {
     // В StrictMode эффект вызывается дважды — авторизуемся ровно один раз.
@@ -299,6 +311,14 @@ export default function App() {
     )
   }
 
+  if (phase === 'profile') {
+    return (
+      <AuthShell>
+        <ProfileForm firstName={profileFirstName} onSubmit={submitProfile} />
+      </AuthShell>
+    )
+  }
+
   if (phase === 'denied') {
     return (
       <AuthShell>
@@ -306,10 +326,10 @@ export default function App() {
           <span aria-hidden className="block text-2xl">
             🔒
           </span>
-          <h1 className="mt-4 text-lg leading-snug font-semibold text-ink">Откройте сервис через бота в MAX</h1>
+          <h1 className="mt-4 text-lg leading-snug font-semibold text-ink">Откройте сервис через Telegram</h1>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">{notice}</p>
           <p className="mt-2 text-[12px] leading-relaxed text-muted">
-            Ссылка из бота содержит токен доступа. Без него вход невозможен — это защита данных пациента.
+            Mini App должен быть запущен из Telegram — данные подписи проверяются на сервере.
           </p>
           <button
             type="button"

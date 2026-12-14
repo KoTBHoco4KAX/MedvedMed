@@ -14,12 +14,12 @@ func Load() Config {
 	return Config{
 		Port:             port,
 		DevMode:          isTrue(os.Getenv("DEV_MODE")),
-		CoreURL:          trimTrailingSlash(os.Getenv("CORE_URL")),
-		CoreServiceToken: os.Getenv("CORE_SERVICE_TOKEN"),
-		StaticDir:        envOr("STATIC_DIR", "./frontend/dist"),
-		DBPath:           envOr("DB_PATH", "./medbot.db"),
-		DeepSeekAPIKey:   os.Getenv("DEEPSEEK_API_KEY"),
-		PublicURL:        ResolvePublicURL(port),
+		TelegramBotToken: strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
+
+		StaticDir:      envOr("STATIC_DIR", "./frontend/dist"),
+		DBPath:         envOr("DB_PATH", "./medbot.db"),
+		DeepSeekAPIKey: os.Getenv("DEEPSEEK_API_KEY"),
+		PublicURL:      ResolvePublicURL(port),
 	}
 }
 

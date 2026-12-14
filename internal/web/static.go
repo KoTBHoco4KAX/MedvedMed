@@ -10,7 +10,7 @@ import (
 )
 
 // spaHandler раздаёт собранный фронтенд из dist и делает SPA-fallback на index.html.
-// Важно: X-Frame-Options не выставляется — мини-апп MAX открывает сервис в iframe.
+// Важно: X-Frame-Options не выставляется — Telegram Mini App открывает сервис в iframe.
 func SPAHandler(dist string) http.Handler {
 	dist = filepath.Clean(dist)
 

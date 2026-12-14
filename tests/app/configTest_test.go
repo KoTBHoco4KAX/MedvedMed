@@ -31,7 +31,7 @@ func TestDevModeUsesMockWomanEvenWithRealToken(t *testing.T) {
 	defer st.close()
 
 	a := &app{Store: (*model.Store)(st), Config: config{DevMode: true}}
-	req := httptest.NewRequest(http.MethodPost, "/api/auth", strings.NewReader(`{"token":"real-max-token"}`))
+	req := httptest.NewRequest(http.MethodPost, "/api/auth", strings.NewReader(`{"initData":"dev"}`))
 	req.Header.Set("Content-Type", "application/json")
 	rec := serveHTTP(a, req)
 	if rec.Code != http.StatusOK {
@@ -50,8 +50,8 @@ func TestDevModeUsesMockWomanEvenWithRealToken(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadSession: %v", err)
 	}
-	if sess.CoreUserID != devUserID || sess.Sex != 2 {
-		t.Fatalf("session = user %q age %d sex %d", sess.CoreUserID, sess.Age, sess.Sex)
+	if sess.TelegramUserID != devUserID || sess.Sex != 2 {
+		t.Fatalf("session = user %q age %d sex %d", sess.TelegramUserID, sess.Age, sess.Sex)
 	}
 	if _, ok := findStep(sess.steps(), stepPregnancy); !ok {
 		t.Fatal("для dev-женщины 30 лет должен быть шаг беременности/лактации")

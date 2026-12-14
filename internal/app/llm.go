@@ -260,7 +260,7 @@ func buildUserPrompt(sess *chatSession) string {
 		lines = []string{
 			"Анкета заполняется на ребёнка (возраст: " + sess.childAge() + ")",
 			"Пол ребёнка: не указан",
-			"Заполняет родитель со своего взрослого аккаунта MAX",
+			"Заполняет родитель со своего взрослого аккаунта Telegram",
 		}
 	} else {
 		lines = []string{

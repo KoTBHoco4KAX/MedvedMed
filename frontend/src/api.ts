@@ -72,12 +72,14 @@ function sessionHeaders(token: string): Record<string, string> {
   return { Accept: 'application/json', 'X-Session-Token': token }
 }
 
-// POST /api/auth — обмен токена MAX на серверную сессию.
-export function auth(token: string): Promise<AuthSession> {
+export type AuthProfile = { sex: number; birthDate: string }
+
+// POST /api/auth — проверка Telegram initData и выдача серверной сессии.
+export function auth(initData: string, profile?: AuthProfile): Promise<AuthSession> {
   return request<AuthSession>('/api/auth', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
+    body: JSON.stringify({ initData, ...profile }),
   })
 }
 

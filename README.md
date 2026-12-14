@@ -1,6 +1,6 @@
-# МедВед.Код2 — триаж-бот мини-аппа MAX
+# МедВед.Код2 — триаж-бот мини-аппа Telegram
 
-Go-бэкенд: авторизация через MAX Core, опрос о самочувствии (FSM), детектор
+Go-бэкенд: авторизация через Telegram, опрос о самочувствии (FSM), детектор
 неотложных состояний, маршрутная карточка через DeepSeek с локальным фоллбэком,
 SQLite-история консультаций. Фронтенд — Vite + React + TypeScript + Tailwind CSS.
 
@@ -19,8 +19,9 @@ internal/app/app.go           composition root: БД, сервер, graceful shu
 internal/app/configCompat.go  алиас конфигурации и совместимость пакета
 internal/app/authService.go   авторизация и создание сессии
 internal/app/meService.go     профиль текущего пользователя
-internal/app/coreClient.go    Core API: токен MAX -> пользователь
 internal/app/store.go         SQLite (modernc.org/sqlite, WAL)
+internal/app/profileStore.go  анкета пола и даты рождения
+internal/telegram/            проверка initData Telegram Mini App
 internal/app/session.go       модель сессии и ленты сообщений
 internal/app/sessionService.go загрузка/проверка сессии
 internal/app/emergency.go     детектор критических симптомов
@@ -50,7 +51,7 @@ frontend/                     мобильный UI: Vite + React + TS + Tailwin
 
 ## Интерфейс
 
-Мобильный экран под iframe MAX (`max-w-md mx-auto`, `h-[100dvh]`): белая шапка с названием,
+Мобильный экран под iframe Telegram (`max-w-md mx-auto`, `h-[100dvh]`): белая шапка с названием,
 приветствием и синей кнопкой «История», синий прогресс-бар «Шаг X из Y» с «← Назад»,
 лента диалога (белые карточки бота, синие ответы справа, дисклеймер — информационная плашка),
 нижняя панель с вариантами ответа и свободным вводом.
@@ -99,8 +100,8 @@ go run ./cmd/medved
 
 ### DEV_MODE
 
-`DEV_MODE=true` в `.env` — `POST /api/auth` с пустым токеном создаёт сессию
-мокового пользователя (`_id: dev-1`, Богдан, 18 лет, пол 1) без обращения в Core.
+`DEV_MODE=true` в `.env` — `POST /api/auth` создаёт сессию мокового пользователя
+(`dev-1`, Богдан, 30 лет, пол 2) без проверки Telegram `initData`.
 
 Разово, не меняя `.env`:
 
@@ -136,8 +137,8 @@ Vite поднимается на http://127.0.0.1:5173 и проксирует `
    TUNA_API_KEY=tak_your_tuna_api_key_here
    PUBLIC_URL=https://medvedmed.ru
    DEEPSEEK_API_KEY=sk-your-deepseek-api-key-here
-   CORE_URL=https://core.example.max.ru
-   CORE_SERVICE_TOKEN=your-core-service-token-here
+   TELEGRAM_BOT_TOKEN=123456789:your-telegram-bot-token-here
+   
    ```
 
    `TUNA_API_KEY` создаётся в [личном кабинете Tuna](https://my.tuna.am/api_keys?lang=ru) с набором прав «Для туннелей». Браузерный `tuna login` внутри контейнера невозможен — именно API-ключ заменяет вход в аккаунт.
@@ -197,12 +198,20 @@ docker compose up -d --build
 
 ### Авторизация
 
-`POST /api/auth` — обмен токена MAX на серверную сессию:
+`POST /api/auth` принимает `Telegram.WebApp.initData`, пол и дату рождения:
 
 ```powershell
-curl.exe -s -X POST http://127.0.0.1:8080/api/auth -H "Content-Type: application/json" -d '{\"token\":\"\"}'
-# {"sessionToken":"...","firstName":"Богдан","age":18,"sex":1}
+curl.exe -s -X POST http://127.0.0.1:8080/api/auth -H "Content-Type: application/json" -d '{\"initData\":\"<query string>\",\"sex\":2,\"birthDate\":\"1990-01-15\"}'
+# {"sessionToken":"...","firstName":"Мария","age":35,"sex":2}
 ```
+
+Если анкеты ещё нет, сервер отвечает без сессии:
+
+```json
+{"firstName":"Мария","age":0,"sex":0,"profileRequired":true}
+```
+
+Mini App показывает форму пола и даты рождения и повторяет запрос. Telegram не передаёт эти поля в `initData`, поэтому они вводятся пользователем один раз и сохраняются в таблице `profiles`.
 
 `GET /api/me` — проверка, что сессия жива:
 
@@ -210,8 +219,7 @@ curl.exe -s -X POST http://127.0.0.1:8080/api/auth -H "Content-Type: application
 curl.exe -s http://127.0.0.1:8080/api/me -H "X-Session-Token: <sessionToken>"
 ```
 
-Ошибки приходят как `{"error": "текст"}` с тем же статусом, что вернул Core
-(401/403/404); сетевые сбои и 5xx Core отдаются как 502.
+Ошибки приходят как `{"error": "текст"}`: неверная подпись `initData` — 401, невалидная анкета — 400.
 
 ### Опрос (все запросы требуют `X-Session-Token`)
 
@@ -258,30 +266,35 @@ curl.exe -s -X POST http://127.0.0.1:8080/api/chat/answer ^
 «Вызовите скорую помощь (103 или 112)» и причина. Возврат назад и новые ответы
 в этом состоянии запрещены, помогает только `reset`.
 
+## Telegram Mini App
+
+1. Создайте бота в [@BotFather](https://t.me/BotFather), получите токен и положите его в `.env` как `TELEGRAM_BOT_TOKEN`.
+2. Создайте Mini App в BotFather (или через `setChatMenuButton`) и укажите HTTPS-адрес `PUBLIC_URL`.
+3. Фронтенд подключает `https://telegram.org/js/telegram-web-app.js` и отправляет `Telegram.WebApp.initData` в `POST /api/auth`.
+4. Бэкенд проверяет HMAC-подпись `initData` токеном бота и получает Telegram ID/имя. `auth_date` старше 24 часов отклоняется.
+5. **Пол и дата рождения в Telegram WebApp не передаются.** Mini App показывает форму, пользователь вводит их один раз, после чего они сохраняются в `profiles` и используются для возраста/пола и вопросов о беременности.
+
 ## Переменные окружения
 
 | Переменная | По умолчанию | Назначение |
 | --- | --- | --- |
 | `PORT` | `8080` | порт HTTP-сервера |
-| `DEV_MODE` | `false` | моковый пользователь без Core |
+| `DEV_MODE` | `false` | моковый пользователь без Telegram |
 | `PUBLIC_URL` | из `TUNA_DOMAIN` | публичный URL мини-приложения |
 | `TUNA_DOMAIN` | — | домен туннеля Tuna без схемы |
 | `TUNA_API_KEY` | — | API-ключ Tuna |
-| `CORE_URL` | — | база Core API |
-| `CORE_SERVICE_TOKEN` | — | Bearer-токен сервиса для Core |
+| `TELEGRAM_BOT_TOKEN` | — | токен бота Telegram для проверки `initData` |
 | `DB_PATH` | `./medbot.db` | файл SQLite (WAL) |
 | `DEEPSEEK_API_KEY` | — | ключ DeepSeek; пустой — только локальные правила |
 | `STATIC_DIR` | `./frontend/dist` | каталог собранного фронтенда |
-| `MAX_BOT_TOKEN` | — | токен бота MAX для настройки мини-приложения |
 
 ## Что учтено
 
-- ФЗ-152: в БД только `core_user_id` (`_id` из Core), `firstName` для приветствия,
+- ФЗ-152: в БД только `telegram_user_id`, `firstName` для приветствия,
   возраст, пол и ответы опроса. ФИО целиком, СНИЛС, ОМС, телефон не сохраняются и не логируются.
 - Сессии и консультации переживают рестарт: SQLite в режиме WAL.
 - `sessionToken` — 32 случайных байта из `crypto/rand`, он же `sessions.id`.
 - Карточка гарантированно собирается даже без DeepSeek: при пустом ключе,
   таймауте, ошибке HTTP или битом JSON работает локальный фоллбэк.
-- `X-Frame-Options` не выставляется: мини-апп MAX работает в iframe.
-- Токен из `?token=` удаляется из адресной строки до запроса на сервер.
-- В логах только метод, путь и статус — без query (там токен) и без персональных данных.
+- `X-Frame-Options` не выставляется: Telegram Mini App работает в iframe.
+- `initData` проверяется на сервере; в логах только метод, путь и статус.

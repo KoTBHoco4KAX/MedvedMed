@@ -6,7 +6,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $groups = @(
     @{ Source = (Join-Path $root 'tests/app'); Target = (Join-Path $root 'internal/app') },
-    @{ Source = (Join-Path $root 'tests/config'); Target = (Join-Path $root 'internal/config') }
+    @{ Source = (Join-Path $root 'tests/config'); Target = (Join-Path $root 'internal/config') },
+    @{ Source = (Join-Path $root 'tests/telegram'); Target = (Join-Path $root 'internal/telegram') }
 )
 $copied = @()
 

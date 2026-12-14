@@ -21,7 +21,7 @@ var errSessionNotFound = errors.New("session not found")
 const schemaSQL = `
 CREATE TABLE IF NOT EXISTS sessions (
     id                 TEXT PRIMARY KEY,
-    core_user_id       TEXT NOT NULL DEFAULT '',
+    telegram_user_id       TEXT NOT NULL DEFAULT '',
     first_name         TEXT NOT NULL DEFAULT '',
     age                INTEGER NOT NULL DEFAULT 0,
     sex                INTEGER NOT NULL DEFAULT 0,
@@ -34,15 +34,23 @@ CREATE TABLE IF NOT EXISTS sessions (
     updated_at         DATETIME NOT NULL
 );
 
+
+CREATE TABLE IF NOT EXISTS profiles (
+    telegram_user_id TEXT PRIMARY KEY,
+    first_name       TEXT NOT NULL DEFAULT '',
+    sex              INTEGER NOT NULL,
+    birth_date       TEXT NOT NULL,
+    updated_at       DATETIME NOT NULL
+);
 CREATE TABLE IF NOT EXISTS consultations (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    core_user_id TEXT NOT NULL,
+    telegram_user_id TEXT NOT NULL,
     summary_json TEXT NOT NULL,
     created_at   DATETIME NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_consultations_core_user
-    ON consultations (core_user_id, created_at DESC);
+    ON consultations (telegram_user_id, created_at DESC);
 `
 
 // store — именованный тип поверх model.Store: SQL-методы остаются в app.
@@ -75,6 +83,10 @@ func openStore(path string) (*store, error) {
 		return nil, fmt.Errorf("создать схему БД: %w", err)
 	}
 
+	if err := migrateLegacyColumns(db); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	log.Printf("БД SQLite готова: %s (journal_mode=WAL)", path)
 	return &store{DB: db}, nil
 }
@@ -106,7 +118,7 @@ func (s *store) close() error {
 // loadSession читает сессию по sessionToken (он же sessions.id).
 func (s *store) loadSession(id string) (*chatSession, error) {
 	row := s.DB.QueryRow(`
-		SELECT id, core_user_id, first_name, age, sex, current_step,
+		SELECT id, telegram_user_id, first_name, age, sex, current_step,
 		       history_stack_json, answers_json, messages_json,
 		       is_emergency, emergency_reason, updated_at
 		FROM sessions WHERE id = ?`, id)
@@ -120,7 +132,7 @@ func (s *store) loadSession(id string) (*chatSession, error) {
 		updatedAt    string
 	)
 	err := row.Scan(
-		&sess.ID, &sess.CoreUserID, &sess.FirstName, &sess.Age, &sess.Sex, &sess.CurrentStep,
+		&sess.ID, &sess.TelegramUserID, &sess.FirstName, &sess.Age, &sess.Sex, &sess.CurrentStep,
 		&historyJSON, &answersJSON, &messagesJSON,
 		&emergency, &sess.EmergencyReason, &updatedAt,
 	)
@@ -148,12 +160,12 @@ func (s *store) saveSession(sess *chatSession) error {
 
 	_, err := s.DB.Exec(`
 		INSERT INTO sessions (
-			id, core_user_id, first_name, age, sex, current_step,
+			id, telegram_user_id, first_name, age, sex, current_step,
 			history_stack_json, answers_json, messages_json,
 			is_emergency, emergency_reason, updated_at
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
-			core_user_id       = excluded.core_user_id,
+			telegram_user_id       = excluded.telegram_user_id,
 			first_name         = excluded.first_name,
 			age                = excluded.age,
 			sex                = excluded.sex,
@@ -164,7 +176,7 @@ func (s *store) saveSession(sess *chatSession) error {
 			is_emergency       = excluded.is_emergency,
 			emergency_reason   = excluded.emergency_reason,
 			updated_at         = excluded.updated_at`,
-		sess.ID, sess.CoreUserID, sess.FirstName, sess.Age, sess.Sex, sess.CurrentStep,
+		sess.ID, sess.TelegramUserID, sess.FirstName, sess.Age, sess.Sex, sess.CurrentStep,
 		mustMarshal(sess.History), mustMarshal(sess.Answers), mustMarshal(sess.Messages),
 		emergency, sess.EmergencyReason, formatStoredTime(sess.UpdatedAt),
 	)
@@ -175,17 +187,17 @@ func (s *store) saveSession(sess *chatSession) error {
 }
 
 // createSession заводит новую сессию и возвращает её вместе со случайным sessionToken.
-func (s *store) createSession(coreUserID, firstName string, age, sex int) (*chatSession, error) {
+func (s *store) createSession(telegramUserID, firstName string, age, sex int) (*chatSession, error) {
 	token, err := randomToken(32)
 	if err != nil {
 		return nil, err
 	}
 	sess := &chatSession{
-		ID:         token,
-		CoreUserID: coreUserID,
-		FirstName:  firstName,
-		Age:        age,
-		Sex:        sex,
+		ID:             token,
+		TelegramUserID: telegramUserID,
+		FirstName:      firstName,
+		Age:            age,
+		Sex:            sex,
 	}
 	initSession(sess)
 	if err := s.saveSession(sess); err != nil {
@@ -194,7 +206,7 @@ func (s *store) createSession(coreUserID, firstName string, age, sex int) (*chat
 	return sess, nil
 }
 
-func (s *store) insertConsultation(coreUserID string, summary consultationSummary) (int64, error) {
+func (s *store) insertConsultation(telegramUserID string, summary consultationSummary) (int64, error) {
 	if summary.Answers == nil {
 		summary.Answers = []qaPair{}
 	}
@@ -204,8 +216,8 @@ func (s *store) insertConsultation(coreUserID string, summary consultationSummar
 		return 0, fmt.Errorf("сериализовать карточку: %w", err)
 	}
 	res, err := s.DB.Exec(
-		`INSERT INTO consultations (core_user_id, summary_json, created_at) VALUES (?, ?, ?)`,
-		coreUserID, string(payload), formatStoredTime(time.Now()),
+		`INSERT INTO consultations (telegram_user_id, summary_json, created_at) VALUES (?, ?, ?)`,
+		telegramUserID, string(payload), formatStoredTime(time.Now()),
 	)
 	if err != nil {
 		return 0, fmt.Errorf("сохранить консультацию: %w", err)
@@ -213,16 +225,16 @@ func (s *store) insertConsultation(coreUserID string, summary consultationSummar
 	return res.LastInsertId()
 }
 
-func (s *store) listConsultations(coreUserID string, limit int) ([]consultationRecord, error) {
+func (s *store) listConsultations(telegramUserID string, limit int) ([]consultationRecord, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
 	rows, err := s.DB.Query(`
 		SELECT id, summary_json, created_at
 		FROM consultations
-		WHERE core_user_id = ?
+		WHERE telegram_user_id = ?
 		ORDER BY created_at DESC, id DESC
-		LIMIT ?`, coreUserID, limit)
+		LIMIT ?`, telegramUserID, limit)
 	if err != nil {
 		return nil, fmt.Errorf("прочитать консультации: %w", err)
 	}

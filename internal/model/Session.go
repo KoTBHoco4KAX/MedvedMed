@@ -5,7 +5,7 @@ import "time"
 // Session — состояние авторизации и опроса одного пользователя.
 type Session struct {
 	ID              string
-	CoreUserID      string
+	TelegramUserID  string
 	FirstName       string
 	Age             int
 	Sex             int
