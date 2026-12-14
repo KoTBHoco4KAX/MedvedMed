@@ -17,7 +17,7 @@ func TestSchemaMatchesSpec(t *testing.T) {
 	defer st.close()
 
 	wantSessions := []string{
-		"id", "core_user_id", "first_name", "age", "sex", "current_step",
+		"id", "telegram_user_id", "first_name", "age", "sex", "current_step",
 		"history_stack_json", "answers_json", "messages_json",
 		"is_emergency", "emergency_reason", "updated_at",
 	}
@@ -25,7 +25,7 @@ func TestSchemaMatchesSpec(t *testing.T) {
 		t.Fatalf("колонки sessions: %v, ожидались %v", got, wantSessions)
 	}
 
-	wantConsultations := []string{"id", "core_user_id", "summary_json", "created_at"}
+	wantConsultations := []string{"id", "telegram_user_id", "summary_json", "created_at"}
 	if got := tableColumns(t, st, "consultations"); strings.Join(got, ",") != strings.Join(wantConsultations, ",") {
 		t.Fatalf("колонки consultations: %v, ожидались %v", got, wantConsultations)
 	}
@@ -77,7 +77,7 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadSession после рестарта: %v", err)
 	}
-	if loaded.CoreUserID != "core-42" || loaded.FirstName != "Иван" || loaded.Age != 40 || loaded.Sex != 1 {
+	if loaded.TelegramUserID != "core-42" || loaded.FirstName != "Иван" || loaded.Age != 40 || loaded.Sex != 1 {
 		t.Fatalf("данные пользователя потерялись: %+v", loaded)
 	}
 	if loaded.CurrentStep != stepComplaintCategory {
@@ -120,12 +120,12 @@ func TestStorePersistsSessionAndConsultations(t *testing.T) {
 
 	// Старые записи без answers должны читаться с пустым списком.
 	if _, err := st2.DB.Exec(
-		`INSERT INTO consultations (core_user_id, summary_json, created_at) VALUES (?, ?, ?)`,
-		"core-legacy", `{"specialty":"Врач-терапевт","urgency":"Планово (в течение 3–5 дней)"}`, formatStoredTime(time.Now()),
+		`INSERT INTO consultations (telegram_user_id, summary_json, created_at) VALUES (?, ?, ?)`,
+		"tg-legacy", `{"specialty":"Врач-терапевт","urgency":"Планово (в течение 3–5 дней)"}`, formatStoredTime(time.Now()),
 	); err != nil {
 		t.Fatalf("вставить legacy-консультацию: %v", err)
 	}
-	legacy, err := st2.listConsultations("core-legacy", 50)
+	legacy, err := st2.listConsultations("tg-legacy", 50)
 	if err != nil {
 		t.Fatalf("listConsultations legacy: %v", err)
 	}

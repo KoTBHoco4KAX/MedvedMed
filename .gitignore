@@ -25,6 +25,7 @@ frontend/dist
 # Временные копии тестов для scripts/test.ps1
 internal/app/*_test.go
 internal/config/*_test.go
+internal/telegram/*_test.go
 
 # Локальные бинарники
 server

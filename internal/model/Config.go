@@ -3,8 +3,7 @@ package model
 type Config struct {
 	Port             string
 	DevMode          bool
-	CoreURL          string
-	CoreServiceToken string
+	TelegramBotToken string
 	StaticDir        string
 	DBPath           string
 	DeepSeekAPIKey   string

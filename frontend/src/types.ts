@@ -3,6 +3,7 @@ export type AuthSession = {
   firstName: string
   age: number
   sex: number
+  profileRequired?: boolean
 }
 
 export type FinalCard = {

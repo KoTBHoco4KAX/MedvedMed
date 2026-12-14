@@ -16,7 +16,7 @@ func TestChatStateResetsLegacyStep(t *testing.T) {
 	}
 	defer st.close()
 
-	sess, err := st.createSession("core-legacy", "Иван", 40, 1)
+	sess, err := st.createSession("tg-legacy", "Иван", 40, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
 	}
@@ -62,11 +62,11 @@ func TestHistoryReturnsAnswers(t *testing.T) {
 	}
 	defer st.close()
 
-	sess, err := st.createSession("core-history", "Иван", 40, 1)
+	sess, err := st.createSession("tg-history", "Иван", 40, 1)
 	if err != nil {
 		t.Fatalf("createSession: %v", err)
 	}
-	if _, err := st.insertConsultation(sess.CoreUserID, consultationSummary{
+	if _, err := st.insertConsultation(sess.TelegramUserID, consultationSummary{
 		FinalCard: finalCard{Specialty: "Врач-терапевт", Urgency: "Планово (в течение 3–5 дней)"},
 		Answers: []qaPair{
 			{Question: "Основная жалоба", Answer: "Боль"},

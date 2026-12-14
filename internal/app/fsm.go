@@ -844,7 +844,7 @@ func (s *chatSession) childAge() string {
 }
 
 // effectivePatientAge — возраст, по которому фильтруются шаги и кнопки.
-// В детском профиле берётся ответ child_age, иначе возраст из профиля MAX Core.
+// В детском профиле берётся ответ child_age, иначе возраст из профиля Telegram.
 func effectivePatientAge(age int, answers map[string]string) int {
 	if !isChildProfile(answers) {
 		return age
@@ -1118,7 +1118,7 @@ func (a *app) answer(ctx context.Context, sess *chatSession, raw string) (chatSt
 	if next == stepResult {
 		card := a.generateCard(ctx, sess)
 		summary := consultationSummary{FinalCard: card, Answers: sess.answerPairs()}
-		if _, err := a.repo().insertConsultation(sess.CoreUserID, summary); err != nil {
+		if _, err := a.repo().insertConsultation(sess.TelegramUserID, summary); err != nil {
 			log.Printf("chat: сохранить консультацию: %v", err)
 		}
 		sess.Messages = append(sess.Messages,

@@ -18,7 +18,7 @@
 │       ├── emergency.go        # красные флаги и их правила
 │       ├── llm.go              # DeepSeek/локальная карточка
 │       ├── clarification.go    # AI-уточняющий вопрос
-│       ├── coreClient.go       # клиент MAX Core
+│       ├── authService.go      # проверка Telegram initData и анкета
 │       ├── authService.go      # авторизация
 │       ├── meService.go        # профиль пользователя
 │       ├── sessionService.go   # загрузка сессии

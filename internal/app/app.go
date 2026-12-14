@@ -41,7 +41,6 @@ func Run() {
 	a := &app{
 		Config:  cfg,
 		Store:   (*model.Store)(db),
-		Client:  &http.Client{Timeout: 10 * time.Second},
 		LLM:     &http.Client{Timeout: llmTimeout},
 		Static:  web.SPAHandler(cfg.StaticDir),
 		Started: time.Now(),

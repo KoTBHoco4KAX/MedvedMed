@@ -16,7 +16,6 @@ type consultationSummary = model.ConsultationSummary
 type consultationRecord = model.ConsultationRecord
 type aiClarification = model.AIClarification
 type apiError = model.APIError
-type coreUser = model.CoreUser
 type emergencyHit = model.EmergencyHit
 type emergencyRule = model.EmergencyRule
 type optionRedFlag = model.OptionRedFlag

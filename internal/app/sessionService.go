@@ -17,7 +17,7 @@ func (a *app) requireSession(token string) (*chatSession, error) {
 		return nil, err
 	}
 
-	if a.Config.DevMode && sess.CoreUserID != devUserID {
+	if a.Config.DevMode && sess.TelegramUserID != devUserID {
 		return nil, &apiError{Status: 401, Message: "DEV_MODE: используется тестовый пользователь. Обновите страницу."}
 	}
 
